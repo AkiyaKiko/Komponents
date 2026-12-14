@@ -1,0 +1,59 @@
+@layer theme, utilities;
+@import '@komponents/theme/index.css' layer(theme);
+
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@source '../components';
+@source not '../components/**/*.test.tsx';
+@source not '../components/**/*.stories.tsx';
+
+@theme inline {
+  --color-background: var(--komponents-background);
+  --color-foreground: var(--komponents-foreground);
+  --color-card: var(--komponents-card);
+  --color-muted: var(--komponents-muted);
+  --color-muted-foreground: var(--komponents-muted-foreground);
+  --color-border: var(--komponents-border);
+  --color-field-border: var(--komponents-field-border);
+  --color-primary: var(--komponents-primary);
+  --color-primary-hover: var(--komponents-primary-hover);
+  --color-primary-foreground: var(--komponents-primary-foreground);
+  --color-secondary: var(--komponents-secondary);
+  --color-secondary-hover: var(--komponents-secondary-hover);
+  --color-secondary-foreground: var(--komponents-secondary-foreground);
+  --color-ring: var(--komponents-ring);
+  --color-accent: var(--komponents-accent);
+  --color-accent-foreground: var(--komponents-accent-foreground);
+  --color-destructive: var(--komponents-destructive);
+  --color-destructive-hover: var(--komponents-destructive-hover);
+  --color-destructive-foreground: var(--komponents-destructive-foreground);
+  --color-success: var(--komponents-success);
+  --color-success-subtle: var(--komponents-success-subtle);
+  --color-warning: var(--komponents-warning);
+  --color-warning-subtle: var(--komponents-warning-subtle);
+  --color-info: var(--komponents-info);
+  --color-info-subtle: var(--komponents-info-subtle);
+  --color-danger: var(--komponents-danger);
+  --color-danger-subtle: var(--komponents-danger-subtle);
+  --color-transparent: transparent;
+  --font-sans: var(--komponents-font);
+  --font-weight-medium: 500;
+  --leading-normal: 1.5;
+  --font-weight-semibold: 600;
+  --text-sm: var(--komponents-font-sm);
+  --text-base: var(--komponents-font-md);
+  --text-lg: var(--komponents-font-lg);
+  --spacing: var(--komponents-spacing);
+  --radius-sm: var(--komponents-radius-sm);
+  --radius-md: var(--komponents-radius-md);
+  --radius-lg: var(--komponents-radius-lg);
+  --shadow-sm: var(--komponents-shadow-sm);
+  --shadow-md: var(--komponents-shadow-md);
+  --default-transition-duration: var(--komponents-duration);
+  --animate-spin: komponents-spin 900ms linear infinite;
+  @keyframes komponents-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

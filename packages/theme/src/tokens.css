@@ -1,0 +1,44 @@
+:root {
+  --komponents-font: 'Inter Variable', Inter, ui-sans-serif, system-ui, sans-serif;
+  --komponents-font-sm: 0.8125rem;
+  --komponents-font-md: 0.9375rem;
+  --komponents-font-lg: 1rem;
+  --komponents-spacing: 0.25rem;
+  --komponents-radius-sm: 0.375rem;
+  --komponents-radius-md: 0.5625rem;
+  --komponents-radius-lg: 0.875rem;
+  --komponents-duration: 150ms;
+}
+
+:root,
+.komponents-light {
+  --komponents-background: #ffffff;
+  --komponents-foreground: #22232a;
+  --komponents-card: #ffffff;
+  --komponents-muted: #f6f6f9;
+  --komponents-muted-foreground: #696b78;
+  --komponents-border: #e3e4e9;
+  --komponents-field-border: #d3d4dc;
+  --komponents-primary: #5d61b5;
+  --komponents-primary-hover: #5054a6;
+  --komponents-primary-foreground: #ffffff;
+  --komponents-accent: #eeeffc;
+  --komponents-accent-foreground: #5054a6;
+  --komponents-secondary: #eeeef2;
+  --komponents-secondary-hover: #e3e3e9;
+  --komponents-secondary-foreground: #373844;
+  --komponents-ring: #7478ce;
+  --komponents-destructive: #b44650;
+  --komponents-destructive-hover: #9f3640;
+  --komponents-destructive-foreground: #ffffff;
+  --komponents-danger: #943842;
+  --komponents-danger-subtle: #fcecef;
+  --komponents-success: #2d7159;
+  --komponents-success-subtle: #e7f4ed;
+  --komponents-warning: #875719;
+  --komponents-warning-subtle: #fcf2db;
+  --komponents-info: #305f90;
+  --komponents-info-subtle: #e8f1fb;
+  --komponents-shadow-sm: 0 1px 2px rgb(21 23 47 / 6%);
+  --komponents-shadow-md: 0 3px 9px rgb(21 23 47 / 7%);
+}

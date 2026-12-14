@@ -1,0 +1,121 @@
+@import './styles/shell.css';
+@import './styles/panels.css';
+
+@font-face {
+  font-family: 'Inter Variable';
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font: 16px/1.5 var(--komponents-font);
+  --ink: var(--komponents-foreground);
+  --sub: var(--komponents-muted-foreground);
+  --line: var(--komponents-border);
+  --surface: var(--komponents-card);
+  --subtle: var(--komponents-muted);
+  --accent: var(--komponents-accent-foreground);
+  --accent-bg: var(--komponents-accent);
+  --rail: #f9f9fb;
+  --canvas: #fcfcfe;
+  --control-text: #424451;
+  --hint: #80828f;
+  --stroke: #dedfe6;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  color: var(--ink);
+  background: var(--komponents-background);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+
+:root.dark {
+  --rail: #1e1f26;
+  --canvas: #1c1d23;
+  --control-text: #d5d6e0;
+  --hint: #a2a3b2;
+  --stroke: #44454e;
+}
+
+@layer theme {
+  body {
+    font-size: 14px;
+  }
+  body,
+  h1,
+  h2,
+  p,
+  pre,
+  dialog {
+    margin: 0;
+  }
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+  button,
+  input,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button {
+    border: 0;
+    padding: 0;
+    background: transparent;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--komponents-ring);
+    outline-offset: 2px;
+  }
+  svg {
+    flex: none;
+    vertical-align: middle;
+  }
+  .lucide {
+    stroke-width: 1.8;
+  }
+  button,
+  a,
+  select,
+  input {
+    transition:
+      background-color 140ms,
+      color 140ms,
+      border-color 140ms;
+  }
+}
+dialog {
+  border: none;
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  margin: auto;
+}
+dialog::backdrop {
+  background: rgb(14 15 30 / 36%);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

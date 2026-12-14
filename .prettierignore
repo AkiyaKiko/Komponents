@@ -1,0 +1,7 @@
+**/dist/
+**/storybook-static/
+**/.turbo/
+playwright-report/
+test-results/
+.vite-starter.local/
+pnpm-lock.yaml

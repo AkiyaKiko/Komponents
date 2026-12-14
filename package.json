@@ -1,0 +1,35 @@
+{
+  "name": "komponents",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "dev": "pnpm playground",
+    "playground": "turbo run dev --filter=@komponents/playground",
+    "storybook": "turbo run dev --filter=@komponents/storybook",
+    "build": "turbo run build",
+    "build:ui": "turbo run build --filter=@komponents/ui",
+    "test": "turbo run test",
+    "test:watch": "pnpm --filter @komponents/ui test:watch",
+    "test:e2e": "playwright test",
+    "typecheck": "turbo run typecheck && tsc --noEmit",
+    "lint": "turbo run lint && eslint eslint.config.js playwright.config.ts tests packages/config-eslint --max-warnings=0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "changeset": "changeset"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@komponents/config-eslint": "workspace:*",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "prettier": "^3.10.3",
+    "turbo": "^2.11.14"
+  }
+}

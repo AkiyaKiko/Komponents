@@ -1,0 +1,21 @@
+import type { ComponentPropsWithRef } from 'react'
+import { cva, type VariantProps } from 'class-variance-authority'
+import { cn } from '../../lib/cn.js'
+
+const styles = cva('komponents box-border rounded-lg bg-card font-sans text-foreground', {
+  variants: {
+    variant: {
+      outline: 'border border-solid border-border',
+      elevated: 'shadow-md',
+      muted: 'bg-muted',
+    },
+    padding: { none: 'p-0', sm: 'p-4', md: 'p-6', lg: 'p-8' },
+  },
+  defaultVariants: { variant: 'outline', padding: 'md' },
+})
+
+export type CardProps = ComponentPropsWithRef<'div'> & VariantProps<typeof styles>
+
+export function Card({ variant, padding, className, ...props }: CardProps) {
+  return <div {...props} className={cn(styles({ variant, padding }), className)} />
+}

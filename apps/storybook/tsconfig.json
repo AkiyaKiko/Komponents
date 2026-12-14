@@ -1,0 +1,4 @@
+{
+  "extends": "@komponents/config-typescript/react-app.json",
+  "include": [".storybook/**/*.ts", ".storybook/**/*.tsx"]
+}

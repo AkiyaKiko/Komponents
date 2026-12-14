@@ -1,0 +1,63 @@
+import type { Meta, StoryObj } from '@storybook/react-vite'
+import { Plus, Settings } from 'lucide-react'
+
+import { Button } from './button'
+
+const meta = {
+  title: 'Actions/Button',
+  component: Button,
+  args: {
+    children: 'Create project',
+    variant: 'primary',
+    size: 'md',
+    disabled: false,
+    loading: false,
+  },
+  argTypes: {
+    variant: {
+      control: 'select',
+      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
+    },
+    size: { control: 'select', options: ['sm', 'md', 'lg', 'icon'] },
+  },
+} satisfies Meta<typeof Button>
+
+export default meta
+type Story = StoryObj<typeof meta>
+
+export const Default: Story = {}
+export const Variants: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+      {(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
+        (variant) => (
+          <Button {...args} key={variant} variant={variant}>
+            {variant}
+          </Button>
+        ),
+      )}
+    </div>
+  ),
+}
+export const Sizes: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+      {(['sm', 'md', 'lg'] as const).map((size) => (
+        <Button {...args} key={size} size={size} />
+      ))}
+      <Button {...args} size="icon" aria-label="Settings">
+        <Settings aria-hidden size={18} />
+      </Button>
+    </div>
+  ),
+}
+export const Disabled: Story = { args: { disabled: true } }
+export const Loading: Story = { args: { loading: true } }
+export const WithIcon: Story = {
+  render: ({ children, ...args }) => (
+    <Button {...args}>
+      <Plus aria-hidden size={18} />
+      {children}
+    </Button>
+  ),
+}

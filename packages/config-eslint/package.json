@@ -1,0 +1,14 @@
+{
+  "name": "@komponents/config-eslint",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": "./index.js",
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript-eslint": "^8.75.0",
+    "eslint": "catalog:",
+    "typescript": "catalog:"
+  }
+}

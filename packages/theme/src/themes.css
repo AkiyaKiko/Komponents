@@ -1,0 +1,37 @@
+.komponents-light {
+  color-scheme: light;
+}
+
+.dark,
+.komponents-dark {
+  color-scheme: dark;
+  --komponents-background: #191a20;
+  --komponents-foreground: #f0f0f6;
+  --komponents-card: #212229;
+  --komponents-muted: #282930;
+  --komponents-muted-foreground: #afb0bd;
+  --komponents-border: #383942;
+  --komponents-field-border: #50515d;
+  --komponents-primary: #afb2f8;
+  --komponents-primary-hover: #c1c4ff;
+  --komponents-primary-foreground: #212344;
+  --komponents-accent: #323451;
+  --komponents-accent-foreground: #bfc2ff;
+  --komponents-secondary: #343540;
+  --komponents-secondary-hover: #42434f;
+  --komponents-secondary-foreground: #ededf5;
+  --komponents-ring: #b8baff;
+  --komponents-destructive: #f09ba4;
+  --komponents-destructive-hover: #ffb5bb;
+  --komponents-destructive-foreground: #390e17;
+  --komponents-danger: #ffb5b9;
+  --komponents-danger-subtle: #492831;
+  --komponents-success: #9bd9b9;
+  --komponents-success-subtle: #203e34;
+  --komponents-warning: #ecc584;
+  --komponents-warning-subtle: #443724;
+  --komponents-info: #a5cef9;
+  --komponents-info-subtle: #243850;
+  --komponents-shadow-sm: 0 1px 2px rgb(0 0 0 / 16%);
+  --komponents-shadow-md: 0 3px 9px rgb(0 0 0 / 19%);
+}
