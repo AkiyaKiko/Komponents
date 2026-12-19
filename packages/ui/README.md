@@ -18,4 +18,4 @@ export function Example() {
 }
 ```
 
-本包保留编译分发入口。默认推荐在仓库中运行 pnpm dev，通过 Playground 的 Install 获取可编辑的 React 源码。深色主题在祖先节点添加 .dark 即可。
+本包保留编译分发入口。默认推荐通过 [Playground](https://akiyakiko.github.io/Komponents/) 的 Install 获取可编辑的 React 源码。深色主题在祖先节点添加 .dark 即可。

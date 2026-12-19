@@ -8,7 +8,8 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
   const [helper, setHelper] = useState('')
   const [source, setSource] = useState('')
   const [error, setError] = useState(false)
-  const url = new URL('/r/' + entry.id + '.json', window.location.origin).href
+  const registryUrl = (id: string) => new URL('r/' + id + '.json', document.baseURI).href
+  const url = registryUrl(entry.id)
   const ids = new Set([
     entry.id,
     ...Array.from(
@@ -16,9 +17,7 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
       (m) => m[1]!,
     ),
   ])
-  const command =
-    'pnpm dlx shadcn@latest add ' +
-    [...ids].map((id) => new URL('/r/' + id + '.json', window.location.origin).href).join(' ')
+  const command = 'pnpm dlx shadcn@latest add ' + [...ids].map(registryUrl).join(' ')
   const show = async () => {
     dialog.current?.showModal()
     if (source) return

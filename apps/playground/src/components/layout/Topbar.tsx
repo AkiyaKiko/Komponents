@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { BookOpen, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
+import { BookOpen, BookMarked, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 import { CodePanel } from '../preview/CodePanel'
 
 const themes = { light: Sun, dark: Moon, system: Monitor }
@@ -51,11 +51,21 @@ export function Topbar({ openMenu }: { openMenu: () => void }) {
         <Menu size={21} />
       </button>
       <a href="#button" className="wordmark">
-        <img src="/mark.svg" width="33" height="33" alt="" />
+        <img src="./mark.svg" width="33" height="33" alt="" />
         Komponents
       </a>
       <span className="app-title">Playground</span>
       <div className="tools">
+        <a
+          className="text-btn"
+          aria-label="Storybook"
+          href={import.meta.env.DEV ? 'http://localhost:6006/' : './storybook/'}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <BookMarked size={17} />
+          <span>Storybook</span>
+        </a>
         <button
           className="text-btn"
           onClick={() => guide.current?.showModal()}
