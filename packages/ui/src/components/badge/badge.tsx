@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { motionProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva(
@@ -23,8 +24,8 @@ const styles = cva(
   },
 )
 
-export type BadgeProps = ComponentPropsWithRef<'span'> & VariantProps<typeof styles>
+export type BadgeProps = MotionProps & ComponentPropsWithRef<'span'> & VariantProps<typeof styles>
 
 export function Badge({ variant, size, className, ...props }: BadgeProps) {
-  return <span {...props} className={cn(styles({ variant, size }), className)} />
+  return <span {...motionProps(props)} className={cn(styles({ variant, size }), className)} />
 }

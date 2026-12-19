@@ -1,6 +1,7 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": [
+    "scripts/komponents.mjs",
     "eslint.config.js",
     "packages/config-eslint/**",
     "packages/config-typescript/**",

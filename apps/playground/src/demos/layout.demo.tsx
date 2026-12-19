@@ -24,8 +24,8 @@ export const container = defineDemo({
     },
   },
   defaults: { size: 'sm', gutter: 'md' },
-  preview: (props) => (
-    <Container {...props} style={{ outline: '1px dashed var(--komponents-ring)' }}>
+  preview: (props, options) => (
+    <Container {...props} {...options} style={{ outline: '1px dashed var(--komponents-ring)' }}>
       <Card>Centered content</Card>
     </Container>
   ),
@@ -79,8 +79,8 @@ export const stack = defineDemo({
     gap: gapControl,
   },
   defaults: { direction: 'vertical', align: 'stretch', gap: 'sm' },
-  preview: (props) => (
-    <Stack {...props} style={{ width: 'min(320px,100%)', minHeight: 150 }}>
+  preview: (props, options) => (
+    <Stack {...props} {...options} style={{ width: 'min(320px,100%)', minHeight: 150 }}>
       {items(3)}
     </Stack>
   ),
@@ -104,8 +104,8 @@ export const grid = defineDemo({
     gap: gapControl,
   },
   defaults: { columns: 3, gap: 'md' },
-  preview: (props) => (
-    <Grid {...props} style={{ width: 'min(400px,100%)' }}>
+  preview: (props, options) => (
+    <Grid {...props} {...options} style={{ width: 'min(400px,100%)' }}>
       {items(6)}
     </Grid>
   ),

@@ -10,7 +10,7 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
   const input = useRef<HTMLInputElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const results = entries.filter(({ title }) =>
-    title.toLowerCase().includes(term.trim().toLowerCase()),
+    title.toLowerCase().includes(term.toLowerCase().replace(/[\s-]/g, '')),
   )
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 820px)').matches)
 
@@ -22,7 +22,7 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
         event.key === '/' &&
         !media.matches &&
         !document.querySelector('dialog[open]') &&
-        !(event.target instanceof HTMLInputElement)
+        !(event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement)
       ) {
         event.preventDefault()
         input.current?.select()
@@ -39,13 +39,16 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
     if (open && mobile) dialog.current?.showModal()
     else dialog.current?.close()
   }, [open, mobile])
+  useEffect(() => {
+    if (!term) document.querySelector('aside [aria-current]')?.scrollIntoView({ block: 'nearest' })
+  }, [active, term, open])
   const finish = () => {
     setTerm('')
     onClose()
   }
 
   const content = (
-    <aside>
+    <aside className="k-scroll">
       <div className="sidebar-top">
         <div className="search">
           <Search size={16} />
@@ -113,7 +116,7 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
       <div className="sidebar-foot">
         <Illustration />
         <div>
-          <Box size={16} /> @komponents/ui <span>v0.1.0</span>
+          <Box size={16} /> Komponents <span>{entries.length} items</span>
         </div>
       </div>
     </aside>

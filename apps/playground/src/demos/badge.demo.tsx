@@ -26,7 +26,11 @@ export const badge = defineDemo({
     },
   },
   defaults: { label: 'Published', variant: 'success', size: 'md' },
-  preview: ({ label, ...props }) => <Badge {...props}>{label}</Badge>,
+  preview: ({ label, ...props }, options) => (
+    <Badge {...props} {...options}>
+      {label}
+    </Badge>
+  ),
   code: ({ label, ...props }) =>
     snippet('Badge', '<Badge' + attributes(props) + '>' + child(label) + '</Badge>'),
 })

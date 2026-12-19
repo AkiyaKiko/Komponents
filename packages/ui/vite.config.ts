@@ -32,7 +32,13 @@ export default defineConfig({
       cssFileName: 'styles',
     },
     rolldownOptions: {
-      external: [/^react(?:-dom)?(?:\/|$)/, 'class-variance-authority', 'clsx', 'tailwind-merge'],
+      external: [
+        /^react(?:-dom)?(?:\/|$)/,
+        'class-variance-authority',
+        'clsx',
+        'tailwind-merge',
+        'radix-ui',
+      ],
     },
   },
 })

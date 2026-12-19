@@ -35,8 +35,8 @@ export const card = defineDemo({
     variant: 'outline',
     padding: 'md',
   },
-  preview: ({ title, description, ...props }) => (
-    <Card {...props}>
+  preview: ({ title, description, ...props }, options) => (
+    <Card {...props} {...options}>
       <Stack gap="sm">
         <strong>{title}</strong>
         <span>{description}</span>

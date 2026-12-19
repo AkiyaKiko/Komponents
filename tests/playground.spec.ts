@@ -41,7 +41,7 @@ test('utility styles do not leak into the host page', async ({ page }) => {
   await expect(page.locator('#host')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
 })
 
-test('navigation, theme persistence and all seven demos', async ({ page }) => {
+test('navigation, theme persistence and configurable demos', async ({ page }) => {
   await page.goto('/#input')
   const panel = page.getByTestId('preview')
   await panel.getByRole('textbox').fill('a@example.com')
@@ -49,7 +49,7 @@ test('navigation, theme persistence and all seven demos', async ({ page }) => {
   await expect(panel.getByRole('textbox')).toHaveAttribute('aria-invalid', 'true')
   await page.getByRole('button', { name: 'dark theme' }).click()
   await page.reload()
-  await expect(page.locator('html')).toHaveClass('dark')
+  await expect(page.locator('html')).toHaveClass(/\bdark\b/)
   await expect(panel.getByRole('textbox')).toHaveCSS('background-color', 'rgb(33, 34, 41)')
   await page.getByRole('button', { name: 'light theme' }).click()
   for (const name of ['Badge', 'Card', 'Container', 'Stack', 'Grid', 'Button']) {

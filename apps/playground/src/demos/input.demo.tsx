@@ -36,9 +36,9 @@ export const input = defineDemo({
     disabled: false,
     'aria-invalid': false,
   },
-  preview: (props) => (
+  preview: (props, options) => (
     <div style={{ width: 'min(300px, 100%)' }}>
-      <Input aria-label="Example field" {...props} />
+      <Input aria-label="Example field" {...props} {...options} />
     </div>
   ),
   code: (props) =>

@@ -155,7 +155,11 @@
 .dark .syntax-number {
   color: #a3c9ff;
 }
-.props-panel {
+.control-column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: var(--gap);
   grid-area: props;
 }
 .reset {
@@ -393,5 +397,120 @@
   }
   .panel-head {
     padding-inline: 11px;
+  }
+}
+
+.demo-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.install-btn {
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 9px 13px;
+  font-weight: 550;
+}
+.source-modal {
+  width: min(760px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border-radius: 14px;
+  padding: 20px;
+}
+.source-modal > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.source-modal p,
+.install-card p {
+  color: var(--sub);
+  font-size: 13px;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+.source-modal pre,
+.install-card pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.source-modal .code-panel code,
+.install-card .code-panel code {
+  min-width: 0;
+}
+.source-modal .line::before,
+.install-card .line::before {
+  display: none;
+}
+.source-modal .code-panel pre,
+.install-card .code-panel pre {
+  padding: 16px;
+}
+.install-card .code-panel {
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+.install-card p {
+  padding: 0 18px;
+}
+.install-card .text-btn {
+  margin: 0 12px 12px;
+}
+.install-card .code-tools .text-btn {
+  margin: 0;
+}
+.install-card .code-panel pre {
+  font-size: 12px;
+}
+aside .sidebar-top {
+  position: sticky;
+  top: -10px;
+  z-index: 1;
+  background: var(--rail);
+  padding-block: 20px 10px;
+  margin-block: -20px -10px;
+}
+
+.preview-panel.full-preview {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  border: 0;
+  border-radius: 0;
+}
+body:has(.full-preview) {
+  overflow: hidden;
+}
+aside nav a {
+  scroll-margin-block: 65px 12px;
+}
+.install-card .code-panel code {
+  font-size: 12px;
+}
+.install-card .code-panel pre {
+  padding: 14px;
+}
+
+.panel-head.switch-row {
+  margin: 0;
+  padding: 0 21px;
+  border-bottom: 0;
+}
+.panel-head.switch-row + .fields {
+  border-top: 1px solid var(--line);
+}
+
+@supports (appearance: base-select) {
+  .field select.k-native-select {
+    display: flex;
+    align-items: center;
+    appearance: base-select;
+  }
+  .field .k-native-select::picker-icon {
+    display: none;
   }
 }

@@ -1,13 +1,19 @@
 @layer theme, utilities;
 @import '@komponents/theme/index.css' layer(theme);
 
+@import './behavior.css';
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
 @source '../components';
 @source not '../components/**/*.test.tsx';
 @source not '../components/**/*.stories.tsx';
+@source not '../components/**/*.example.tsx';
 
 @theme inline {
+  --color-black: #000;
+  --radius-full: 9999px;
+  --font-mono: ui-monospace, monospace;
+  --ease-in-out: ease-in-out;
   --color-background: var(--komponents-background);
   --color-foreground: var(--komponents-foreground);
   --color-card: var(--komponents-card);

@@ -1,3 +1,4 @@
+import type { MotionProps } from '@komponents/ui'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
@@ -8,26 +9,29 @@ type Control = {
 } & (
   | { type: 'boolean' }
   | { type: 'text' }
+  | { type: 'number'; min: number; max?: number }
   | { type: 'select'; options: readonly Option[]; segmented?: boolean }
 )
 type Controls = Record<string, Control>
 type Values<T extends Controls> = {
   [K in keyof T]: T[K] extends { type: 'boolean' }
     ? boolean
-    : T[K] extends { options: readonly (infer O extends Option)[] }
-      ? O
-      : string
+    : T[K] extends { type: 'number' }
+      ? number
+      : T[K] extends { options: readonly (infer O extends Option)[] }
+        ? O
+        : string
 }
 export type Props = Record<string, string | number | boolean>
 export type Entry = {
   id: string
   title: string
   icon: LucideIcon
-  category: 'Actions' | 'Data display' | 'Forms' | 'Layout'
+  category: 'Actions' | 'Data display' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays' | 'Feedback'
   description: string
   controls: Controls
   defaults: Props
-  preview: (props: Props) => ReactNode
+  preview: (props: Props, options: MotionProps) => ReactNode
   code: (props: Props) => string
 }
 
@@ -36,13 +40,13 @@ export function defineDemo<const T extends Controls>(
   entry: Omit<Entry, 'controls' | 'defaults' | 'preview' | 'code'> & {
     controls: T
     defaults: Values<T>
-    preview: (props: Values<T>) => ReactNode
+    preview: (props: Values<T>, options: MotionProps) => ReactNode
     code: (props: Values<T>) => string
   },
 ): Entry {
   return {
     ...entry,
-    preview: (props) => entry.preview(props as Values<T>),
+    preview: (props, options) => entry.preview(props as Values<T>, options),
     code: (props) => entry.code(props as Values<T>),
   }
 }

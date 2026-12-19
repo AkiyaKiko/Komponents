@@ -41,10 +41,10 @@ export const button = defineDemo({
     disabled: false,
     loading: false,
   },
-  preview: ({ label, icon, ...props }) => {
+  preview: ({ label, icon, ...props }, options) => {
     const Icon = icon === 'None' || props.loading ? null : icons[icon]
     return (
-      <Button {...props} aria-label={label.trim() ? undefined : 'Action'}>
+      <Button {...props} {...options} aria-label={label.trim() ? undefined : 'Action'}>
         {Icon && <Icon size={18} aria-hidden />}
         {label}
       </Button>

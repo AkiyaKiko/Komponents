@@ -29,3 +29,5 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+/apps/playground/public/r/

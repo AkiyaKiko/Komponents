@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { listProps, type StaggerProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva('komponents box-border grid', {
@@ -10,8 +11,11 @@ const styles = cva('komponents box-border grid', {
   defaultVariants: { columns: 2, gap: 'md' },
 })
 
-export type GridProps = ComponentPropsWithRef<'div'> & VariantProps<typeof styles>
+export type GridProps = StaggerProps &
+  MotionProps &
+  ComponentPropsWithRef<'div'> &
+  VariantProps<typeof styles>
 
 export function Grid({ columns, gap, className, ...props }: GridProps) {
-  return <div {...props} className={cn(styles({ columns, gap }), className)} />
+  return <div {...listProps(props)} className={cn(styles({ columns, gap }), className)} />
 }

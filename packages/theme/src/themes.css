@@ -5,6 +5,9 @@
 .dark,
 .komponents-dark {
   color-scheme: dark;
+  --komponents-scroll-thumb: #515362;
+  --komponents-scroll-hover: #777a96;
+  --komponents-scroll-active: #aeb2ed;
   --komponents-background: #191a20;
   --komponents-foreground: #f0f0f6;
   --komponents-card: #212229;

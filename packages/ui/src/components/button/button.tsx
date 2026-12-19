@@ -1,9 +1,10 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { motionProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva(
-  'komponents box-border m-0 inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-solid border-transparent font-sans font-medium leading-none transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:opacity-85 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none',
+  'komponents box-border m-0 inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-solid border-transparent font-sans font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:opacity-85 disabled:cursor-not-allowed disabled:opacity-50',
   {
     variants: {
       variant: {
@@ -26,7 +27,8 @@ const styles = cva(
   },
 )
 
-export type ButtonProps = ComponentPropsWithRef<'button'> &
+export type ButtonProps = MotionProps &
+  ComponentPropsWithRef<'button'> &
   VariantProps<typeof styles> & {
     /** Locks the button while preserving its accessible name. */
     loading?: boolean
@@ -44,7 +46,7 @@ export function Button({
 }: ButtonProps) {
   return (
     <button
-      {...props}
+      {...motionProps(props)}
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || props['aria-busy']}
@@ -56,7 +58,10 @@ export function Button({
           height="16"
           viewBox="0 0 16 16"
           fill="none"
-          className="komponents motion-safe:animate-spin"
+          className={cn(
+            'komponents inline-block',
+            props.motion !== false && 'motion-safe:animate-spin',
+          )}
           aria-hidden="true"
         >
           <path

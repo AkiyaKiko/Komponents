@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { motionProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva('komponents box-border rounded-lg bg-card font-sans text-foreground', {
@@ -14,8 +15,8 @@ const styles = cva('komponents box-border rounded-lg bg-card font-sans text-fore
   defaultVariants: { variant: 'outline', padding: 'md' },
 })
 
-export type CardProps = ComponentPropsWithRef<'div'> & VariantProps<typeof styles>
+export type CardProps = MotionProps & ComponentPropsWithRef<'div'> & VariantProps<typeof styles>
 
 export function Card({ variant, padding, className, ...props }: CardProps) {
-  return <div {...props} className={cn(styles({ variant, padding }), className)} />
+  return <div {...motionProps(props)} className={cn(styles({ variant, padding }), className)} />
 }

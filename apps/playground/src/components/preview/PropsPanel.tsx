@@ -55,6 +55,33 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
                 </button>
               </div>
             )
+          if (control.type === 'number')
+            return (
+              <div className="field" key={key}>
+                {label}
+                <input
+                  id={id}
+                  type="number"
+                  min={control.min}
+                  max={control.max}
+                  value={value as number | string}
+                  onChange={(e) =>
+                    update(
+                      key,
+                      e.target.value === ''
+                        ? ''
+                        : Math.max(
+                            control.min,
+                            Math.min(control.max ?? Infinity, e.target.valueAsNumber),
+                          ),
+                    )
+                  }
+                  onBlur={() => {
+                    if (value === '') update(key, entry.defaults[key]!)
+                  }}
+                />
+              </div>
+            )
           if (control.type === 'text')
             return (
               <div className="field" key={key}>
@@ -90,6 +117,7 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
               <div className="select-wrap">
                 {Icon && <Icon size={16} aria-hidden />}
                 <select
+                  className="k-native-select"
                   id={id}
                   value={String(value)}
                   onChange={(e) => update(key, control.options[e.currentTarget.selectedIndex]!)}

@@ -40,7 +40,9 @@ export function attributes(props: Props) {
 }
 
 export function snippet(names: string, jsx: string, icon?: string) {
-  const imports = ['import { ' + names + ' } from "@komponents/ui"']
+  const imports = names
+    .split(', ')
+    .map((name) => 'import { ' + name + ' } from "@/components/ui/' + name.toLowerCase() + '"')
   if (icon) imports.push('import { ' + icon + ' } from "lucide-react"')
   return [...imports, '', jsx].join('\n')
 }

@@ -12,6 +12,9 @@
 
 :root,
 .komponents-light {
+  --komponents-scroll-thumb: #b9bbc9;
+  --komponents-scroll-hover: #8e91aa;
+  --komponents-scroll-active: #6369ad;
   --komponents-background: #ffffff;
   --komponents-foreground: #22232a;
   --komponents-card: #ffffff;

@@ -18,4 +18,4 @@ export function Example() {
 }
 ```
 
-导出 Button、Badge、Card、Input、Container、Stack、Grid、对应的 Props 类型和 `cn`。在祖先元素上添加 `.komponents-dark` 或 `.dark` 开启深色主题。导入一次 CSS 即可，不需要 Tailwind 构建工具。
+本包保留编译分发入口。默认推荐在仓库中运行 pnpm dev，通过 Playground 的 Install 获取可编辑的 React 源码。深色主题在祖先节点添加 .dark 即可。

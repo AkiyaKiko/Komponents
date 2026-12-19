@@ -47,21 +47,29 @@ function CopyButton({ code }: { code: string }) {
   )
 }
 
-export function CodePanel({ code }: { code: string }) {
+export function CodePanel({
+  code,
+  title = 'Usage',
+  language = 'TSX',
+}: {
+  code: string
+  title?: string
+  language?: string
+}) {
   return (
-    <section className="panel code-panel" aria-label="Usage">
+    <section className="panel code-panel" aria-label={title}>
       <header className="panel-head">
         <h2>
           <CodeXml size={18} />
-          Usage
+          {title}
         </h2>
         <div className="code-tools">
-          <span>TSX</span>
+          <span>{language}</span>
           <span className="separator" />
           <CopyButton code={code} key={code} />
         </div>
       </header>
-      <pre tabIndex={0}>
+      <pre className="k-scroll" tabIndex={0}>
         <code>
           {code.split('\n').map((line, i) => (
             <span className="line" key={i}>

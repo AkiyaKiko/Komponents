@@ -83,19 +83,21 @@ export function Topbar({ openMenu }: { openMenu: () => void }) {
             </button>
           </header>
           <p>
-            Use the local package in a React 19 app. From the workspace root, run{' '}
-            <code>pnpm build:ui</code> and add <code>@komponents/ui</code> as a workspace
-            dependency.
+            Start with a React 19 project using Tailwind CSS v4. Run this in your project if you
+            haven't set up shadcn yet.
           </p>
-          <p>Import the stylesheet once in your app entry. All component styles are included.</p>
-          <CodePanel
-            code={
-              'import "@komponents/ui/styles.css"\nimport { Button } from "@komponents/ui"\n\n<Button>Save changes</Button>'
-            }
-          />
+          <CodePanel title="Setup" language="CLI" code="pnpm dlx shadcn@latest init" />
           <p>
-            Set <code>className="dark"</code> on a parent for dark mode. Examples with icons use{' '}
-            <code>lucide-react</code>.
+            Choose a component, open Install and run its command. The CLI copies editable React
+            files into your UI folder.
+          </p>
+          <p>
+            Prefer a local copy? From the Komponents repository, run{' '}
+            <code>pnpm ui add button --cwd ../my-app</code> and follow the printed instructions.
+          </p>
+          <p>
+            Use <code>className="dark"</code> on your page for dark mode. Examples with icons also
+            use <code>lucide-react</code>.
           </p>
         </article>
       </dialog>

@@ -12,7 +12,7 @@
 .icon-btn,
 .sidebar-top,
 .search,
-nav a,
+aside nav a,
 .sidebar-foot div,
 .segments,
 .guide article > header {
@@ -175,17 +175,17 @@ aside {
   text-align: center;
   background: var(--rail);
 }
-nav {
+aside nav {
   padding-bottom: 24px;
 }
-nav p {
+aside nav p {
   padding: 22px 10px;
   color: var(--sub);
 }
-nav section {
+aside nav section {
   margin-top: 28px;
 }
-nav h2 {
+aside nav h2 {
   font-size: 11px;
   line-height: 16px;
   font-weight: 620;
@@ -194,7 +194,7 @@ nav h2 {
   color: var(--sub);
   margin: 0 0 9px 12px;
 }
-nav a {
+aside nav a {
   color: var(--control-text);
   padding: 0 13px;
   gap: 12px;
@@ -205,21 +205,21 @@ nav a {
   margin-top: 3px;
   border-radius: 8px;
 }
-nav svg {
+aside nav svg {
   color: var(--sub);
 }
-nav a:hover {
+aside nav a:hover {
   background: var(--komponents-secondary);
 }
-nav a[aria-current] {
+aside nav a[aria-current] {
   background: var(--accent-bg);
   color: var(--accent);
   font-weight: 580;
 }
-nav a[aria-current] svg {
+aside nav a[aria-current] svg {
   color: inherit;
 }
-nav a[aria-current]::after {
+aside nav a[aria-current]::after {
   content: '';
   margin-left: auto;
   width: 6px;
@@ -312,7 +312,7 @@ main {
     max-width: 158px;
     margin: 0 auto 10px;
   }
-  nav section {
+  aside nav section {
     margin-top: 24px;
   }
   .intro {
@@ -326,16 +326,16 @@ main {
   aside {
     padding-top: 22px;
   }
-  nav {
+  aside nav {
     padding-bottom: 12px;
   }
-  nav section {
+  aside nav section {
     margin-top: 20px;
   }
-  nav a {
+  aside nav a {
     min-height: 37px;
   }
-  nav h2 {
+  aside nav h2 {
     margin-bottom: 7px;
   }
   .sidebar-foot div {
@@ -349,13 +349,13 @@ main {
   aside {
     padding-top: 20px;
   }
-  nav section {
+  aside nav section {
     margin-top: 18px;
   }
-  nav a {
+  aside nav a {
     min-height: 35px;
   }
-  nav h2 {
+  aside nav h2 {
     margin-bottom: 5px;
   }
 }

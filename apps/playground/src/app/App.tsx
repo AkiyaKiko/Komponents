@@ -1,3 +1,5 @@
+import { MotionPanel, initialMotion } from '../components/preview/MotionPanel'
+import { attributes } from '../demos/common'
 import { useEffect, useState } from 'react'
 import { currentEntry } from '../registry/component-registry'
 import type { Entry, Props } from '../registry/types'
@@ -7,28 +9,79 @@ import { PreviewPanel } from '../components/preview/PreviewPanel'
 import { CodePanel } from '../components/preview/CodePanel'
 import { PropsPanel } from '../components/preview/PropsPanel'
 
+import { Install } from '../components/preview/Install'
 function Demo({ entry }: { entry: Entry }) {
   const [props, setProps] = useState<Props>(entry.defaults)
   const [revision, setRevision] = useState(0)
+
+  const [motion, setMotion] = useState(initialMotion)
+  const list = [
+    'stack',
+    'skeleton',
+    'notification',
+    'grid',
+    'table',
+    'scroll-area',
+    'accordion',
+    'radio-group',
+    'select',
+    'dropdown-menu',
+    'context-menu',
+  ].includes(entry.id)
+  const interactive =
+    entry.category === 'Overlays' ||
+    ['tabs', 'collapsible', 'toast', 'notification', 'select'].includes(entry.id)
+  const options = motion.enabled
+    ? {
+        motion: motion.enter,
+        ...(list && motion.stagger ? { stagger: motion.interval } : {}),
+        exitMotion: motion.exit,
+        motionDuration: motion.duration,
+        ...(!motion.visible ? { motionVisible: false } : {}),
+      }
+    : {}
+  const attrs = attributes({ ...options }) + (!motion.visible ? ' motionVisible={false}' : '')
+  const values = { ...props }
+  for (const [key, control] of Object.entries(entry.controls)) {
+    if (control.type === 'number' && values[key] === '') values[key] = entry.defaults[key]!
+  }
+  if (entry.id === 'slider')
+    values.defaultValue = Math.min(Number(values.max), Number(values.defaultValue))
+  const raw = entry.code(values)
+  const code =
+    raw.includes('{...options}') && !['button', 'badge', 'input', 'card'].includes(entry.id)
+      ? raw.replace(/\s+\{\.\.\.options\}/g, attrs)
+      : raw.replace('<' + entry.title, '<' + entry.title + attrs)
   return (
     <main>
       <div className="workbench">
         <header className="intro">
-          <h1>{entry.title}</h1>
+          <div className="demo-heading">
+            <h1>{entry.title}</h1>
+            <Install entry={entry} />
+          </div>
           <p>{entry.description}</p>
         </header>
         <div className="panels">
-          <PreviewPanel key={revision}>{entry.preview(props)}</PreviewPanel>
-          <PropsPanel
-            entry={entry}
-            values={props}
-            update={(key, value) => setProps((prev) => ({ ...prev, [key]: value }))}
-            reset={() => {
-              setProps(entry.defaults)
-              setRevision((v) => v + 1)
-            }}
-          />
-          <CodePanel code={entry.code(props)} />
+          <PreviewPanel key={revision}>{entry.preview(values, options)}</PreviewPanel>
+          <div className="control-column">
+            <MotionPanel list={list} value={motion} update={setMotion} interactive={interactive} />
+            {Object.keys(entry.controls).length ? (
+              <PropsPanel
+                entry={entry}
+                values={props}
+                update={(key, value) => setProps((prev) => ({ ...prev, [key]: value }))}
+                reset={() => {
+                  setMotion(initialMotion)
+                  setProps(entry.defaults)
+                  setRevision((v) => v + 1)
+                }}
+              />
+            ) : (
+              <Install entry={entry} inline />
+            )}
+          </div>
+          <CodePanel code={code} />
         </div>
       </div>
     </main>

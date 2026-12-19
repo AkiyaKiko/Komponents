@@ -1,5 +1,6 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
+import { motionProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva('komponents box-border mx-auto w-full', {
@@ -10,8 +11,10 @@ const styles = cva('komponents box-border mx-auto w-full', {
   defaultVariants: { size: 'lg', gutter: 'md' },
 })
 
-export type ContainerProps = ComponentPropsWithRef<'div'> & VariantProps<typeof styles>
+export type ContainerProps = MotionProps &
+  ComponentPropsWithRef<'div'> &
+  VariantProps<typeof styles>
 
 export function Container({ size, gutter, className, ...props }: ContainerProps) {
-  return <div {...props} className={cn(styles({ size, gutter }), className)} />
+  return <div {...motionProps(props)} className={cn(styles({ size, gutter }), className)} />
 }
