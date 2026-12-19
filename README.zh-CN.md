@@ -1,8 +1,18 @@
-# Komponents
+<p align="center">
+  <img src="./apps/playground/public/mark.svg" width="88" height="88" alt="Komponents" />
+</p>
 
-[English](./README.md)
+<h1 align="center">Komponents</h1>
 
-[在线体验](https://akiyakiko.github.io/Komponents/) · [Storybook](https://akiyakiko.github.io/Komponents/storybook/) · [源码目录](https://akiyakiko.github.io/Komponents/r/index.json)
+<p align="center">
+  <a href="./README.md">English</a>
+</p>
+
+<p align="center">
+  <a href="https://akiyakiko.github.io/Komponents/">在线体验</a> ·
+  <a href="https://akiyakiko.github.io/Komponents/storybook/">Storybook</a> ·
+  <a href="https://akiyakiko.github.io/Komponents/r/index.json">源码目录</a>
+</p>
 
 这是我自己写、自己用、自己维护的 React 组件库。我把平时做项目常用的样式和交互都整理成了默认预设，省得每次从头调。碰到你也喜欢的组件，欢迎拿去用 :)
 
