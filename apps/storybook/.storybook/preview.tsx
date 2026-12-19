@@ -1,6 +1,17 @@
+import { useEffect } from 'react'
 import type { Preview } from '@storybook/react-vite'
 import '@komponents/ui/styles.css'
 
+function PortalTheme({ dark }: { dark: boolean }) {
+  useEffect(() => {
+    const root = document.documentElement
+    root.classList.toggle('komponents-dark', dark)
+    return () => {
+      root.classList.remove('komponents-dark')
+    }
+  }, [dark])
+  return null
+}
 const preview: Preview = {
   tags: ['autodocs'],
   globalTypes: {
@@ -31,9 +42,11 @@ const preview: Preview = {
           minHeight: viewMode === 'docs' ? '10rem' : '100vh',
           boxSizing: 'border-box',
           display: 'grid',
+          gridTemplateColumns: 'minmax(0,1fr)',
           placeItems: 'center',
         }}
       >
+        <PortalTheme dark={globals.theme === 'dark'} />
         <Story />
       </div>
     ),

@@ -24,13 +24,12 @@ function Demo({ entry }: { entry: Entry }) {
     'scroll-area',
     'accordion',
     'radio-group',
-    'select',
     'dropdown-menu',
     'context-menu',
   ].includes(entry.id)
   const interactive =
     entry.category === 'Overlays' ||
-    ['tabs', 'collapsible', 'toast', 'notification', 'select'].includes(entry.id)
+    ['tabs', 'collapsible', 'page-progress', 'notification'].includes(entry.id)
   const options = motion.enabled
     ? {
         motion: motion.enter,
@@ -47,6 +46,8 @@ function Demo({ entry }: { entry: Entry }) {
   }
   if (entry.id === 'slider')
     values.defaultValue = Math.min(Number(values.max), Number(values.defaultValue))
+  if (entry.id === 'progress' && Number(values.value) > Number(values.max))
+    values.value = values.max!
   const raw = entry.code(values)
   const code =
     raw.includes('{...options}') && !['button', 'badge', 'input', 'card'].includes(entry.id)
@@ -62,7 +63,7 @@ function Demo({ entry }: { entry: Entry }) {
           </div>
           <p>{entry.description}</p>
         </header>
-        <div className="panels">
+        <div className="panels" data-example={entry.id}>
           <PreviewPanel key={revision}>{entry.preview(values, options)}</PreviewPanel>
           <div className="control-column">
             <MotionPanel list={list} value={motion} update={setMotion} interactive={interactive} />

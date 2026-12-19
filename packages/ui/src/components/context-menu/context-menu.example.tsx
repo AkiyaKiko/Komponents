@@ -5,8 +5,8 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from './context-menu'
-import type { MotionProps } from '../../lib/motion'
-export function ContextMenuExample(options: MotionProps = {}) {
+import type { ContextMenuContentProps } from './context-menu'
+export function ContextMenuExample(options: ContextMenuContentProps = {}) {
   return (
     <ContextMenu>
       <ContextMenuTrigger>Right click here</ContextMenuTrigger>

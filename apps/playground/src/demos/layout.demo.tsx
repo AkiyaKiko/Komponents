@@ -1,7 +1,15 @@
 import { Card, Container, Grid, Stack } from '@komponents/ui'
 import { Grid2x2, Layers, SquareDashed } from 'lucide-react'
 import { defineDemo } from '../registry/types'
-import { attributes, gapControl, snippet } from './common'
+import {
+  attributes,
+  gapControl,
+  justifyControl,
+  alignControl,
+  layoutControls,
+  layoutDefaults,
+  snippet,
+} from './common'
 
 export const container = defineDemo({
   id: 'container',
@@ -10,6 +18,7 @@ export const container = defineDemo({
   icon: SquareDashed,
   description: 'Centers content with a maximum width and consistent side padding.',
   controls: {
+    ...layoutControls,
     size: {
       type: 'select',
       label: 'Size',
@@ -23,16 +32,23 @@ export const container = defineDemo({
       description: 'Applies equal padding on both sides.',
     },
   },
-  defaults: { size: 'sm', gutter: 'md' },
+  defaults: { ...layoutDefaults, size: 'sm', gutter: 'md' },
   preview: (props, options) => (
-    <Container {...props} {...options} style={{ outline: '1px dashed var(--komponents-ring)' }}>
-      <Card>Centered content</Card>
+    <Container
+      {...props}
+      {...options}
+      style={{ outline: '1px dashed var(--komponents-ring)', minHeight: 158 }}
+    >
+      <Card padding="sm">Overview</Card>
+      <Card padding="sm">Activity</Card>
     </Container>
   ),
   code: (props) =>
     snippet(
       'Container, Card',
-      '<Container' + attributes(props) + '>\n  <Card>Centered content</Card>\n</Container>',
+      '<Container' +
+        attributes(props) +
+        '>\n  <Card padding="sm">Overview</Card><Card padding="sm">Activity</Card>\n</Container>',
     ),
 })
 
@@ -63,6 +79,7 @@ export const stack = defineDemo({
   icon: Layers,
   description: 'Arranges children in a row or column with even spacing.',
   controls: {
+    justify: justifyControl,
     direction: {
       type: 'select',
       label: 'Direction',
@@ -78,7 +95,7 @@ export const stack = defineDemo({
     },
     gap: gapControl,
   },
-  defaults: { direction: 'vertical', align: 'stretch', gap: 'sm' },
+  defaults: { justify: 'start', direction: 'vertical', align: 'stretch', gap: 'sm' },
   preview: (props, options) => (
     <Stack {...props} {...options} style={{ width: 'min(320px,100%)', minHeight: 150 }}>
       {items(3)}
@@ -94,6 +111,8 @@ export const grid = defineDemo({
   icon: Grid2x2,
   description: 'Organizes children into equal-width columns.',
   controls: {
+    align: alignControl,
+    justify: { ...alignControl, label: 'Justify items' },
     columns: {
       type: 'select',
       label: 'Columns',
@@ -103,7 +122,7 @@ export const grid = defineDemo({
     },
     gap: gapControl,
   },
-  defaults: { columns: 3, gap: 'md' },
+  defaults: { align: 'stretch', justify: 'stretch', columns: 3, gap: 'md' },
   preview: (props, options) => (
     <Grid {...props} {...options} style={{ width: 'min(400px,100%)' }}>
       {items(6)}

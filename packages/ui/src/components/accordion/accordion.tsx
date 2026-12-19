@@ -1,13 +1,20 @@
 'use client'
-import type { ComponentPropsWithRef as Props } from 'react'
+import { createContext, useContext, type ComponentPropsWithRef as Props } from 'react'
 import { Accordion as UI } from 'radix-ui'
 
 import { motionProps, listProps, type StaggerProps, type MotionProps } from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
+const AccordionMotion = createContext<MotionProps>({})
 export type AccordionProps = StaggerProps & MotionProps & Props<typeof UI.Root>
 export function Accordion({ className, ...props }: AccordionProps) {
+  const { motion, exitMotion, motionDuration } = props
   return (
-    <UI.Root {...listProps(props)} className={cn('komponents w-full text-foreground', className)} />
+    <AccordionMotion.Provider value={{ motion, exitMotion, motionDuration }}>
+      <UI.Root
+        {...listProps(props)}
+        className={cn('komponents k-accordion w-full text-foreground', className)}
+      />
+    </AccordionMotion.Provider>
   )
 }
 export type AccordionItemProps = MotionProps & Props<typeof UI.Item>
@@ -31,7 +38,10 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
         )}
       >
         {children}
-        <span aria-hidden className="komponents group-data-[state=open]:rotate-180">
+        <span
+          aria-hidden
+          className="komponents k-accordion-caret group-data-[state=open]:rotate-180"
+        >
           ⌄
         </span>
       </UI.Trigger>
@@ -40,10 +50,14 @@ export function AccordionTrigger({ className, children, ...props }: AccordionTri
 }
 export type AccordionContentProps = MotionProps & Props<typeof UI.Content>
 export function AccordionContent({ className, ...props }: AccordionContentProps) {
+  const inherited = useContext(AccordionMotion)
   return (
     <UI.Content
-      {...motionProps(props, true)}
-      className={cn('komponents pb-4 text-muted-foreground text-sm', className)}
+      {...motionProps({ ...inherited, ...props }, true)}
+      className={cn(
+        'komponents k-fold overflow-hidden pb-4 text-muted-foreground text-sm',
+        className,
+      )}
     />
   )
 }

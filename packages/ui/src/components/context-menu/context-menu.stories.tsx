@@ -1,12 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ContextMenu } from './context-menu'
 import { ContextMenuExample } from './context-menu.example'
 const meta = {
   title: 'Overlays/ContextMenu',
-  component: ContextMenu,
+  component: ContextMenuExample,
   parameters: {
-    docs: { description: { component: 'Offers actions on right-click or long press.' } },
+    docs: {
+      description: {
+        component:
+          'Choose a preferred side and alignment. The panel can flip to stay inside the viewport.',
+      },
+    },
   },
-} satisfies Meta<typeof ContextMenu>
+  args: { side: 'bottom', align: 'center', arrow: true, sideOffset: 6, motion: 'fade' },
+  argTypes: {
+    side: { control: 'select', options: ['top', 'bottom', 'left', 'right'] },
+    align: { control: 'select', options: ['start', 'center', 'end'] },
+    motion: {
+      control: 'select',
+      options: [
+        'fade',
+        'zoom',
+        'slide-up',
+        'slide-down',
+        'slide-left',
+        'slide-right',
+        'overshoot',
+        'bounce',
+      ],
+    },
+  },
+} satisfies Meta<typeof ContextMenuExample>
 export default meta
-export const Default: StoryObj = { render: () => <ContextMenuExample /> }
+type Story = StoryObj<typeof meta>
+export const Default: Story = {}
+export const Right: Story = { args: { side: 'right' } }
+export const WithoutArrow: Story = { args: { arrow: false } }

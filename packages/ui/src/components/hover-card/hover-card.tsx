@@ -19,19 +19,32 @@ export function HoverCardTrigger({ className, ...props }: HoverCardTriggerProps)
     />
   )
 }
-export type HoverCardContentProps = MotionProps & Props<typeof UI.Content>
-export function HoverCardContent({ className, children, ...props }: HoverCardContentProps) {
+export type HoverCardContentProps = MotionProps & Props<typeof UI.Content> & { arrow?: boolean }
+export function HoverCardContent({
+  arrow = true,
+  className,
+  children,
+  ...props
+}: HoverCardContentProps) {
   return (
     <UI.Portal>
       <UI.Content
         sideOffset={6}
+        collisionPadding={8}
         {...motionProps(props, true)}
         className={cn(
           'komponents k-scroll z-50 box-border max-w-[calc(100vw-2rem)] rounded-lg border border-solid border-border bg-card text-foreground font-sans shadow-md text-sm w-60 p-4',
           className,
         )}
       >
-        {children}
+        {props.asChild ? (
+          children
+        ) : (
+          <>
+            {children}
+            {arrow && <UI.Arrow aria-hidden width={14} height={7} className="k-popup-arrow" />}
+          </>
+        )}
       </UI.Content>
     </UI.Portal>
   )

@@ -8,7 +8,7 @@ export function Label({ className, ...props }: LabelProps) {
     <label
       {...motionProps(props)}
       className={cn(
-        'komponents text-sm font-medium text-foreground inline-flex items-center gap-2',
+        'komponents k-label text-sm font-medium text-foreground inline-flex items-center gap-2',
         className,
       )}
     />

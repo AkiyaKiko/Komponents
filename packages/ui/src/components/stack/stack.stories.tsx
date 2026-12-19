@@ -8,6 +8,11 @@ const meta = {
   component: Stack,
   args: { direction: 'vertical', align: 'stretch', gap: 'md' },
   argTypes: {
+    justify: {
+      control: 'select',
+      options: ['start', 'center', 'end', 'between', 'around', 'evenly'],
+    },
+
     direction: { control: 'select', options: ['horizontal', 'vertical'] },
     align: { control: 'select', options: ['start', 'center', 'end', 'stretch'] },
     gap: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },

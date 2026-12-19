@@ -1,5 +1,16 @@
 import { Progress } from './progress'
-import type { MotionProps } from '../../lib/motion'
-export function ProgressExample(options: MotionProps = {}) {
-  return <Progress {...options} value={65} aria-label="Upload" style={{ width: 240 }} />
+import type { ProgressProps } from './progress'
+export function ProgressExample(options: ProgressProps) {
+  return (
+    <div
+      style={{
+        width: '100%',
+        display: 'flex',
+        justifyContent: 'center',
+        paddingTop: 40,
+      }}
+    >
+      <Progress {...options} aria-label="Upload" />
+    </div>
+  )
 }

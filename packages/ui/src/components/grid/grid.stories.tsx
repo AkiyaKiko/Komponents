@@ -8,6 +8,9 @@ const meta = {
   component: Grid,
   args: { columns: 3, gap: 'md' },
   argTypes: {
+    justify: { control: 'select', options: ['start', 'center', 'end', 'stretch'] },
+    align: { control: 'select', options: ['start', 'center', 'end', 'stretch'] },
+
     columns: { control: 'select', options: [1, 2, 3, 4] },
     gap: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },
   },

@@ -5,6 +5,7 @@
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
 @source '../components';
+@source '../lib/motion.ts';
 @source not '../components/**/*.test.tsx';
 @source not '../components/**/*.stories.tsx';
 @source not '../components/**/*.example.tsx';

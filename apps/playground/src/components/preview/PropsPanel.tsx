@@ -34,6 +34,25 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
       </header>
       <div className="fields">
         {Object.entries(entry.controls).map(([key, control]) => {
+          if (
+            entry.id === 'page-progress' &&
+            ((key === 'value' && values.automatic) ||
+              (key === 'trickleInterval' && !values.automatic))
+          )
+            return null
+          if (
+            entry.id === 'progress' &&
+            ((key === 'angle' && values.shape !== 'circle') ||
+              (['radius', 'direction'].includes(key) && values.shape === 'line') ||
+              (key === 'cycleDuration' && values.effect === 'none'))
+          )
+            return null
+          if (
+            entry.id === 'table' &&
+            ((key === 'editTrigger' && !values.editable) ||
+              (key === 'deleteDuration' && values.deleteEffect === 'none'))
+          )
+            return null
           const value = values[key]!
           const id = 'property-' + key
           const label = (
@@ -64,6 +83,7 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
                   type="number"
                   min={control.min}
                   max={control.max}
+                  step={control.step ?? 1}
                   value={value as number | string}
                   onChange={(e) =>
                     update(
@@ -117,7 +137,7 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
               <div className="select-wrap">
                 {Icon && <Icon size={16} aria-hidden />}
                 <select
-                  className="k-native-select"
+                  className="k-select"
                   id={id}
                   value={String(value)}
                   onChange={(e) => update(key, control.options[e.currentTarget.selectedIndex]!)}

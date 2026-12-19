@@ -1,10 +1,10 @@
 import { Alert, AlertTitle, AlertDescription } from './alert'
-import type { MotionProps } from '../../lib/motion'
-export function AlertExample(options: MotionProps = {}) {
+import type { AlertProps } from './alert'
+export function AlertExample(options: AlertProps = {}) {
   return (
-    <Alert {...options} variant="success">
-      <AlertTitle>Saved</AlertTitle>
-      <AlertDescription>Your changes are up to date.</AlertDescription>
+    <Alert {...options}>
+      <AlertTitle>Project update</AlertTitle>
+      <AlertDescription>Check the latest changes before publishing.</AlertDescription>
     </Alert>
   )
 }

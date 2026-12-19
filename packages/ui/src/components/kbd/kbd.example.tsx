@@ -1,9 +1,9 @@
-import { Kbd } from './kbd'
+import { Kbd, KbdGroup } from './kbd'
 import type { MotionProps } from '../../lib/motion'
 export function KbdExample(options: MotionProps = {}) {
   return (
-    <span>
-      <Kbd {...options}>Ctrl</Kbd> + <Kbd {...options}>K</Kbd>
-    </span>
+    <KbdGroup {...options}>
+      <Kbd>Ctrl</Kbd> + <Kbd>K</Kbd>
+    </KbdGroup>
   )
 }

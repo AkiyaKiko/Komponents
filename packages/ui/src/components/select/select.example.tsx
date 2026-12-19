@@ -1,15 +1,11 @@
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from './select'
-import type { MotionProps } from '../../lib/motion'
-export function SelectExample(options: MotionProps = {}) {
+import { Select } from './select'
+import type { SelectProps } from './select'
+export function SelectExample(options: SelectProps = {}) {
   return (
-    <Select defaultValue="design">
-      <SelectTrigger aria-label="Team">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent {...options}>
-        <SelectItem value="design">Design</SelectItem>
-        <SelectItem value="engineering">Engineering</SelectItem>
-      </SelectContent>
+    <Select {...options} aria-label="Language">
+      <option>English</option>
+      <option>中文</option>
+      <option>日本語</option>
     </Select>
   )
 }

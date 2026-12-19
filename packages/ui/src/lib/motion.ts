@@ -84,6 +84,10 @@ export interface StaggerProps {
   stagger?: boolean | number
 }
 
+export function staggerMs(stagger: StaggerProps['stagger']) {
+  return stagger === true ? 70 : stagger ? durationMs(stagger) : 0
+}
+
 export function listProps<
   T extends MotionProps & StaggerProps & { children?: ReactNode; style?: CSSProperties },
 >(
@@ -96,7 +100,7 @@ export function listProps<
   const { children, stagger, ...rest } = props
   const root = motionProps(rest, presence)
   if (!props.motion || !stagger) return { ...root, children }
-  const interval = stagger === true ? 70 : durationMs(stagger)
+  const interval = staggerMs(stagger)
   let count = 0
   const items = Children.map(children, (child) => {
     if (!isValidElement<{ style?: CSSProperties; 'data-k-step'?: string }>(child)) return child
@@ -113,4 +117,59 @@ export function listProps<
     'data-k-list': '',
     style: { ...root.style, '--k-list-duration': total + 'ms' },
   }
+}
+
+export type DialogPosition =
+  | 'center'
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+export function dialogPosition(position: DialogPosition) {
+  return [
+    position.includes('left')
+      ? 'left-4'
+      : position.includes('right')
+        ? 'right-4'
+        : 'left-1/2 -translate-x-1/2',
+    position.includes('top')
+      ? 'top-4'
+      : position.includes('bottom')
+        ? 'bottom-4'
+        : 'top-1/2 -translate-y-1/2',
+  ].join(' ')
+}
+
+export interface LayoutProps {
+  direction?: 'vertical' | 'horizontal'
+  align?: 'start' | 'center' | 'end' | 'stretch'
+  justify?: 'start' | 'center' | 'end' | 'between' | 'around' | 'evenly'
+  gap?: 'none' | 'sm' | 'md' | 'lg'
+  textAlign?: 'left' | 'center' | 'right'
+}
+export const alignment = {
+  start: 'justify-start',
+  center: 'justify-center',
+  end: 'justify-end',
+  between: 'justify-between',
+  around: 'justify-around',
+  evenly: 'justify-evenly',
+}
+export function layoutClasses({ direction, align, justify, gap, textAlign }: LayoutProps) {
+  return [
+    (direction || align || justify || gap) && 'flex',
+    (direction || align || justify || gap) &&
+      (direction === 'horizontal' ? 'flex-row' : 'flex-col'),
+    align &&
+      { start: 'items-start', center: 'items-center', end: 'items-end', stretch: 'items-stretch' }[
+        align
+      ],
+    justify && alignment[justify],
+    gap && { none: 'gap-0', sm: 'gap-2', md: 'gap-4', lg: 'gap-6' }[gap],
+    textAlign && { left: 'text-left', center: 'text-center', right: 'text-right' }[textAlign],
+  ]
 }

@@ -16,3 +16,9 @@ export function Separator({ orientation = 'horizontal', className, ...props }: S
     />
   )
 }
+
+export function SeparatorGroup({ className, ...props }: MotionProps & Props<'div'>) {
+  return (
+    <div {...motionProps(props)} className={cn('komponents text-sm text-foreground', className)} />
+  )
+}

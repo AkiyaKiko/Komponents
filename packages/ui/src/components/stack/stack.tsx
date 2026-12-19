@@ -1,6 +1,12 @@
 import type { ComponentPropsWithRef } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { listProps, type StaggerProps, type MotionProps } from '../../lib/motion.js'
+import {
+  listProps,
+  alignment,
+  type LayoutProps,
+  type StaggerProps,
+  type MotionProps,
+} from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva('komponents box-border flex', {
@@ -17,11 +23,17 @@ const styles = cva('komponents box-border flex', {
   defaultVariants: { direction: 'vertical', align: 'stretch', gap: 'md' },
 })
 
-export type StackProps = StaggerProps &
+export type StackProps = Pick<LayoutProps, 'justify'> &
+  StaggerProps &
   MotionProps &
   ComponentPropsWithRef<'div'> &
   VariantProps<typeof styles>
 
-export function Stack({ direction, align, gap, className, ...props }: StackProps) {
-  return <div {...listProps(props)} className={cn(styles({ direction, align, gap }), className)} />
+export function Stack({ direction, align, gap, justify, className, ...props }: StackProps) {
+  return (
+    <div
+      {...listProps(props)}
+      className={cn(styles({ direction, align, gap }), justify && alignment[justify], className)}
+    />
+  )
 }

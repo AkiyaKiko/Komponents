@@ -19,18 +19,35 @@ export function DropdownMenuTrigger({ className, ...props }: DropdownMenuTrigger
     />
   )
 }
-export type DropdownMenuContentProps = StaggerProps & MotionProps & Props<typeof UI.Content>
-export function DropdownMenuContent({ className, ...props }: DropdownMenuContentProps) {
+export type DropdownMenuContentProps = StaggerProps &
+  MotionProps &
+  Props<typeof UI.Content> & { arrow?: boolean }
+export function DropdownMenuContent({
+  arrow = true,
+  className,
+  ...props
+}: DropdownMenuContentProps) {
+  const { children: items, ...root } = listProps(props, true)
   return (
     <UI.Portal>
       <UI.Content
         sideOffset={6}
-        {...listProps(props, true)}
+        collisionPadding={8}
+        {...root}
         className={cn(
-          'komponents k-scroll z-50 box-border max-w-[calc(100vw-2rem)] rounded-lg border border-solid border-border bg-card text-foreground font-sans shadow-md text-sm min-w-40 max-h-72 overflow-y-auto p-1',
+          'komponents k-scroll z-50 box-border max-w-[calc(100vw-2rem)] rounded-lg border border-solid border-border bg-card text-foreground font-sans shadow-md text-sm min-w-40 p-1',
           className,
         )}
-      />
+      >
+        {props.asChild ? (
+          items
+        ) : (
+          <>
+            <div className="komponents k-scroll max-h-72 overflow-y-auto">{items}</div>
+            {arrow && <UI.Arrow aria-hidden width={14} height={7} className="k-popup-arrow" />}
+          </>
+        )}
+      </UI.Content>
     </UI.Portal>
   )
 }

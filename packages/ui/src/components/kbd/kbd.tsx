@@ -14,3 +14,13 @@ export function Kbd({ className, ...props }: KbdProps) {
     />
   )
 }
+
+export type KbdGroupProps = MotionProps & Props<'span'>
+export function KbdGroup({ className, ...props }: KbdGroupProps) {
+  return (
+    <span
+      {...motionProps(props)}
+      className={cn('komponents inline-flex gap-2 items-center text-muted-foreground', className)}
+    />
+  )
+}

@@ -1,33 +1,20 @@
-import {
-  Table,
-  TableCaption,
-  TableHeader,
-  TableRow,
-  TableHead,
-  TableBody,
-  TableCell,
-} from './table'
-import type { MotionProps } from '../../lib/motion'
-export function TableExample(options: MotionProps = {}) {
-  return (
-    <Table>
-      <TableCaption>Team members</TableCaption>
-      <TableHeader>
-        <TableRow>
-          <TableHead>Name</TableHead>
-          <TableHead>Role</TableHead>
-        </TableRow>
-      </TableHeader>
-      <TableBody {...options}>
-        <TableRow>
-          <TableCell>Alex</TableCell>
-          <TableCell>Editor</TableCell>
-        </TableRow>
-        <TableRow>
-          <TableCell>Sam</TableCell>
-          <TableCell>Viewer</TableCell>
-        </TableRow>
-      </TableBody>
-    </Table>
-  )
+'use client'
+import { DataTable } from './table'
+import type { DataTableProps } from './table'
+const projects = {
+  columns: [
+    { id: 'project', label: 'Project' },
+    { id: 'owner', label: 'Owner' },
+    { id: 'status', label: 'Status' },
+    { id: 'tasks', label: 'Tasks' },
+  ],
+  rows: [
+    { id: '1', cells: { project: 'Playground', owner: 'Alex', status: 'In review', tasks: 12 } },
+    { id: '2', cells: { project: 'Design kit', owner: 'Mina', status: 'Active', tasks: 8 } },
+    { id: '3', cells: { project: 'Registry', owner: 'Sam', status: 'Active', tasks: 25 } },
+    { id: '4', cells: { project: 'Migration', owner: 'Alex', status: 'Done', tasks: 4 } },
+  ],
+}
+export function TableExample(options: DataTableProps = {}) {
+  return <DataTable label="Projects" defaultData={projects} {...options} />
 }

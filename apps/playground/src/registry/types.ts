@@ -9,7 +9,7 @@ type Control = {
 } & (
   | { type: 'boolean' }
   | { type: 'text' }
-  | { type: 'number'; min: number; max?: number }
+  | { type: 'number'; min: number; max?: number; step?: number }
   | { type: 'select'; options: readonly Option[]; segmented?: boolean }
 )
 type Controls = Record<string, Control>

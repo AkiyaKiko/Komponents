@@ -46,3 +46,42 @@ export function snippet(names: string, jsx: string, icon?: string) {
   if (icon) imports.push('import { ' + icon + ' } from "lucide-react"')
   return [...imports, '', jsx].join('\n')
 }
+
+export const justifyControl = {
+  type: 'select',
+  label: 'Justify',
+  description: 'Space items along the main axis.',
+  options: ['start', 'center', 'end', 'between', 'around', 'evenly'],
+} as const
+export const alignControl = {
+  type: 'select',
+  label: 'Align',
+  description: 'Place items across the main axis.',
+  options: ['start', 'center', 'end', 'stretch'],
+} as const
+export const layoutControls = {
+  direction: {
+    type: 'select',
+    label: 'Direction',
+    description: 'Arrange children along this axis.',
+    options: ['vertical', 'horizontal'],
+    segmented: true,
+  },
+  align: alignControl,
+  justify: justifyControl,
+  gap: gapControl,
+  textAlign: {
+    type: 'select',
+    label: 'Text alignment',
+    description: 'Align text within items.',
+    options: ['left', 'center', 'right'],
+    segmented: true,
+  },
+} as const
+export const layoutDefaults = {
+  direction: 'vertical',
+  align: 'stretch',
+  justify: 'start',
+  gap: 'sm',
+  textAlign: 'left',
+} as const

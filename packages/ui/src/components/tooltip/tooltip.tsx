@@ -21,19 +21,34 @@ export function TooltipTrigger({ className, ...props }: TooltipTriggerProps) {
     />
   )
 }
-export type TooltipContentProps = MotionProps & Props<typeof UI.Content>
-export function TooltipContent({ className, children, ...props }: TooltipContentProps) {
+export type TooltipContentProps = MotionProps & Props<typeof UI.Content> & { arrow?: boolean }
+export function TooltipContent({
+  arrow = true,
+  className,
+  children,
+  ...props
+}: TooltipContentProps) {
   return (
     <UI.Portal>
       <UI.Content
         sideOffset={6}
+        collisionPadding={8}
         {...motionProps(props, true)}
         className={cn(
           'komponents k-scroll z-50 box-border max-w-[calc(100vw-2rem)] rounded-lg border border-solid border-border bg-card text-foreground font-sans shadow-md text-sm px-3 py-2 bg-foreground text-background',
           className,
         )}
       >
-        {children}
+        {props.asChild ? (
+          children
+        ) : (
+          <>
+            {children}
+            {arrow && (
+              <UI.Arrow aria-hidden width={14} height={7} className="k-popup-arrow k-popup-dark" />
+            )}
+          </>
+        )}
       </UI.Content>
     </UI.Portal>
   )

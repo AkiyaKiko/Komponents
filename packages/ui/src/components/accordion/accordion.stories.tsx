@@ -1,10 +1,21 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Accordion } from './accordion'
+import { motionControls } from '../../lib/motion.example'
 import { AccordionExample } from './accordion.example'
 const meta = {
   title: 'Data display/Accordion',
-  component: Accordion,
-  parameters: { docs: { description: { component: 'Expands one or more sections of content.' } } },
-} satisfies Meta<typeof Accordion>
+  component: AccordionExample,
+  parameters: {
+    docs: {
+      description: {
+        component:
+          'Set motion on Accordion to animate expansion and collapse. Each panel can override the preset and duration.',
+      },
+    },
+  },
+  args: { motion: 'fade', exitMotion: 'fade', motionDuration: 360 },
+  argTypes: motionControls,
+} satisfies Meta<typeof AccordionExample>
 export default meta
-export const Default: StoryObj = { render: () => <AccordionExample /> }
+type Story = StoryObj<typeof meta>
+export const Default: Story = {}
+export const WithoutMotion: Story = { args: { motion: false } }

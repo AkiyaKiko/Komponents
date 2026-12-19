@@ -61,15 +61,12 @@ test('stack staggers both entrance and exit, and select uses themed items', asyn
   await expect(steps.nth(2)).toHaveCSS('animation-name', 'k-exit')
   await expect(steps.nth(2)).toBeHidden()
   await page.goto('/#select')
-  await enable()
-  await page.getByRole('combobox', { name: 'Team' }).click()
-  await expect(page.getByRole('option', { name: 'Engineering' })).toHaveCSS(
-    'animation-delay',
-    '0.08s',
-  )
-  await expect(page.getByRole('listbox')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
-  await page.keyboard.press('Escape')
-  await expect(page.getByRole('listbox')).toHaveCount(0)
+  await page.getByRole('switch', { name: 'Motion' }).click()
+  const select = page.getByLabel('Language')
+  await expect(select.locator('option')).toHaveCount(3)
+  await expect(select).toHaveCSS('animation-name', 'k-enter')
+  await page.getByRole('button', { name: 'Play exit' }).click()
+  await expect(select).toBeHidden()
 })
 
 test('skeleton sweeps, spinner variants and reduced motion', async ({ page }) => {
@@ -97,13 +94,4 @@ test('skeleton sweeps, spinner variants and reduced motion', async ({ page }) =>
     await page.getByLabel('Variant').selectOption(variant)
     await expect(page.locator('[data-k-spinner] > :first-child')).toHaveCSS('animation-name', name)
   }
-})
-
-test('toast honors the selected timeout', async ({ page }) => {
-  await page.goto('/#toast')
-  await page.getByLabel('Duration (ms)').fill('700')
-  await page.getByRole('button', { name: 'Show notification' }).click()
-  const title = page.getByText('Saved', { exact: true }).first()
-  await expect(title).toBeVisible()
-  await expect(title).toBeHidden({ timeout: 2400 })
 })

@@ -505,12 +505,21 @@ aside nav a {
 }
 
 @supports (appearance: base-select) {
-  .field select.k-native-select {
+  .field select.k-select {
     display: flex;
     align-items: center;
     appearance: base-select;
   }
-  .field .k-native-select::picker-icon {
+  .field .k-select::picker-icon {
     display: none;
   }
+}
+
+.panels[data-example='table'] .preview-panel:not(.full-preview) .canvas {
+  height: auto;
+  min-height: 410px;
+}
+.panels[data-example='table'] .sample {
+  padding: 16px;
+  min-width: 0;
 }

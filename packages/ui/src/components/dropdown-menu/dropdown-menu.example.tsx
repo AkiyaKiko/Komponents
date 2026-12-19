@@ -5,8 +5,8 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from './dropdown-menu'
-import type { MotionProps } from '../../lib/motion'
-export function DropdownMenuExample(options: MotionProps = {}) {
+import type { DropdownMenuContentProps } from './dropdown-menu'
+export function DropdownMenuExample(options: DropdownMenuContentProps = {}) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger>Actions</DropdownMenuTrigger>

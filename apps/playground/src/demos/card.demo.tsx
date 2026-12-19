@@ -1,7 +1,7 @@
-import { Card, Stack } from '@komponents/ui'
+import { Card } from '@komponents/ui'
 import { PanelTop } from 'lucide-react'
 import { defineDemo } from '../registry/types'
-import { attributes, child, snippet } from './common'
+import { attributes, child, snippet, layoutDefaults, layoutControls } from './common'
 
 export const card = defineDemo({
   id: 'card',
@@ -22,6 +22,7 @@ export const card = defineDemo({
       options: ['outline', 'elevated', 'muted'],
       description: 'Sets the background, border and shadow.',
     },
+    ...layoutControls,
     padding: {
       type: 'select',
       label: 'Padding',
@@ -32,26 +33,25 @@ export const card = defineDemo({
   defaults: {
     title: 'Project overview',
     description: 'A personal component library for React.',
+    ...layoutDefaults,
     variant: 'outline',
     padding: 'md',
   },
   preview: ({ title, description, ...props }, options) => (
     <Card {...props} {...options}>
-      <Stack gap="sm">
-        <strong>{title}</strong>
-        <span>{description}</span>
-      </Stack>
+      <strong>{title}</strong>
+      <span>{description}</span>
     </Card>
   ),
   code: ({ title, description, ...props }) =>
     snippet(
-      'Card, Stack',
+      'Card',
       '<Card' +
         attributes(props) +
-        '>\n  <Stack gap="sm">\n    <strong>' +
+        '>\n  <strong>' +
         child(title) +
-        '</strong>\n    <span>' +
+        '</strong>\n  <span>' +
         child(description) +
-        '</span>\n  </Stack>\n</Card>',
+        '</span>\n</Card>',
     ),
 })

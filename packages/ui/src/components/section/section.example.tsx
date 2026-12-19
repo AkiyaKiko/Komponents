@@ -1,9 +1,10 @@
 import { Section } from './section'
-import type { MotionProps } from '../../lib/motion'
-export function SectionExample(options: MotionProps = {}) {
+import type { SectionProps } from './section'
+export function SectionExample(options: SectionProps = {}) {
   return (
     <Section {...options} aria-label="About">
-      <h3>About</h3>Independent designer and developer.
+      <strong>About</strong>
+      <span>Independent designer and developer.</span>
     </Section>
   )
 }

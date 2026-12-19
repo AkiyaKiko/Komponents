@@ -26,7 +26,7 @@ export function CollapsibleContent({ className, ...props }: CollapsibleContentPr
   return (
     <UI.Content
       {...motionProps(props, true)}
-      className={cn('komponents p-3 bg-muted rounded-md text-sm', className)}
+      className={cn('komponents k-fold overflow-hidden p-3 bg-muted rounded-md text-sm', className)}
     />
   )
 }

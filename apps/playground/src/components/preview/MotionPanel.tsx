@@ -47,7 +47,7 @@ export function MotionPanel({
               </label>
               <div className="select-wrap">
                 <select
-                  className="k-native-select"
+                  className="k-select"
                   id={'motion-' + key}
                   value={value[key]}
                   onChange={(e) =>

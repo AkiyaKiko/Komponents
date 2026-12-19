@@ -1,5 +1,12 @@
 import postcss from 'postcss'
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs'
+import {
+  readFileSync,
+  writeFileSync,
+  unlinkSync,
+  mkdirSync,
+  readdirSync,
+  existsSync,
+} from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, join } from 'node:path'
 
@@ -45,7 +52,8 @@ function rules(container) {
   for (const node of container.nodes) {
     if (node.type === 'decl') entries.push([node.prop, node.value])
     if (node.type === 'rule') entries.push([node.selector, rules(node)])
-    if (node.type === 'atrule') entries.push(['@' + node.name + ' ' + node.params, rules(node)])
+    if (node.type === 'atrule')
+      entries.push(['@' + node.name + (node.params ? ' ' + node.params : ''), rules(node)])
   }
   return Object.fromEntries(entries)
 }
@@ -82,6 +90,13 @@ function component(id) {
 function generate() {
   const folder = join(root, 'apps/playground/public/r')
   mkdirSync(folder, { recursive: true })
+  const index = join(folder, 'index.json')
+  const previous = existsSync(index) ? JSON.parse(readFileSync(index, 'utf8')) : []
+  for (const id of previous) {
+    if (!/^[a-z-]+$/.test(id) || names.includes(id)) continue
+    const stale = join(folder, id + '.json')
+    if (existsSync(stale)) unlinkSync(stale)
+  }
   const items = names.map(component)
   for (const item of items)
     writeFileSync(join(folder, item.name + '.json'), JSON.stringify(item, null, 2))

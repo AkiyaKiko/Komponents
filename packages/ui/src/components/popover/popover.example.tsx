@@ -1,6 +1,6 @@
 import { Popover, PopoverTrigger, PopoverContent } from './popover'
-import type { MotionProps } from '../../lib/motion'
-export function PopoverExample(options: MotionProps = {}) {
+import type { PopoverContentProps } from './popover'
+export function PopoverExample(options: PopoverContentProps = {}) {
   return (
     <Popover>
       <PopoverTrigger>More info</PopoverTrigger>

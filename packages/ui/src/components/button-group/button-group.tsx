@@ -9,7 +9,7 @@ export function ButtonGroup({ className, ...props }: ButtonGroupProps) {
       role="group"
       {...motionProps(props)}
       className={cn(
-        'komponents inline-flex items-center rounded-md bg-card border border-solid border-border p-1 gap-1',
+        'komponents k-button-group inline-flex items-center rounded-md bg-card border border-solid border-border p-1 gap-1',
         className,
       )}
     />
