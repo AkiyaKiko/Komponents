@@ -62,7 +62,7 @@ test('stack staggers both entrance and exit, and select uses themed items', asyn
   await expect(steps.nth(2)).toBeHidden()
   await page.goto('/#select')
   await page.getByRole('switch', { name: 'Motion' }).click()
-  const select = page.getByLabel('Language')
+  const select = page.getByTestId('preview').getByLabel('Language')
   await expect(select.locator('option')).toHaveCount(3)
   await expect(select).toHaveCSS('animation-name', 'k-enter')
   await page.getByRole('button', { name: 'Play exit' }).click()

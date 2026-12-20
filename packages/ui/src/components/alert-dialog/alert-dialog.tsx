@@ -10,22 +10,12 @@ import {
   type DialogPosition,
   type MotionProps,
 } from '../../lib/motion.js'
+import { buttonPart, type ButtonPartProps } from '../button/button.js'
 import { cn } from '../../lib/cn.js'
 export const AlertDialog = UI.Root
 export type AlertDialogProps = Props<typeof UI.Root>
-export type AlertDialogTriggerProps = MotionProps & Props<typeof UI.Trigger>
-export function AlertDialogTrigger({ className, ...props }: AlertDialogTriggerProps) {
-  if (props.asChild) return <UI.Trigger {...motionProps(props)} className={className} />
-  return (
-    <UI.Trigger
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type AlertDialogTriggerProps = ButtonPartProps
+export const AlertDialogTrigger = buttonPart(UI.Trigger)
 export type AlertDialogTitleProps = MotionProps & Props<typeof UI.Title>
 export function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps) {
   return (
@@ -44,32 +34,10 @@ export function AlertDialogDescription({ className, ...props }: AlertDialogDescr
     />
   )
 }
-export type AlertDialogCancelProps = MotionProps & Props<typeof UI.Cancel>
-export function AlertDialogCancel({ className, ...props }: AlertDialogCancelProps) {
-  if (props.asChild) return <UI.Cancel {...motionProps(props)} className={className} />
-  return (
-    <UI.Cancel
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
-export type AlertDialogActionProps = MotionProps & Props<typeof UI.Action>
-export function AlertDialogAction({ className, ...props }: AlertDialogActionProps) {
-  if (props.asChild) return <UI.Action {...motionProps(props)} className={className} />
-  return (
-    <UI.Action
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted bg-destructive text-destructive-foreground hover:bg-destructive-hover',
-        className,
-      )}
-    />
-  )
-}
+export type AlertDialogCancelProps = ButtonPartProps
+export const AlertDialogCancel = buttonPart(UI.Cancel)
+export type AlertDialogActionProps = ButtonPartProps
+export const AlertDialogAction = buttonPart(UI.Action, 'destructive')
 export type AlertDialogContentProps = MotionProps &
   Props<typeof UI.Content> & { position?: DialogPosition }
 export function AlertDialogContent({

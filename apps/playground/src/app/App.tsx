@@ -1,5 +1,5 @@
 import { MotionPanel, initialMotion } from '../components/preview/MotionPanel'
-import { attributes } from '../demos/common'
+import { usageCode } from '../registry/usage'
 import { useEffect, useState } from 'react'
 import { currentEntry } from '../registry/component-registry'
 import type { Entry, Props } from '../registry/types'
@@ -39,20 +39,33 @@ function Demo({ entry }: { entry: Entry }) {
         ...(!motion.visible ? { motionVisible: false } : {}),
       }
     : {}
-  const attrs = attributes({ ...options }) + (!motion.visible ? ' motionVisible={false}' : '')
   const values = { ...props }
   for (const [key, control] of Object.entries(entry.controls)) {
     if (control.type === 'number' && values[key] === '') values[key] = entry.defaults[key]!
   }
-  if (entry.id === 'slider')
-    values.defaultValue = Math.min(Number(values.max), Number(values.defaultValue))
+  if (entry.id === 'pagination')
+    values.current = Math.min(Number(values.current), Number(values.count))
+  if (entry.id === 'slider') {
+    const max = Number(values.max)
+    const min = Math.min(max - 1, Number(values.min))
+    const step = Math.min(max - min, Number(values.step))
+    const snap = (n: number) =>
+      Math.max(min, Math.min(max, min + Math.round((n - min) / step) * step))
+    values.min = min
+    values.step = step
+    values.defaultValue = snap(Number(values.defaultValue))
+    values.endValue = Math.max(values.defaultValue, snap(Number(values.endValue)))
+  }
   if (entry.id === 'progress' && Number(values.value) > Number(values.max))
     values.value = values.max!
-  const raw = entry.code(values)
-  const code =
-    raw.includes('{...options}') && !['button', 'badge', 'input', 'card'].includes(entry.id)
-      ? raw.replace(/\s+\{\.\.\.options\}/g, attrs)
-      : raw.replace('<' + entry.title, '<' + entry.title + attrs)
+  if (
+    entry.id === 'progress' &&
+    (values.shape === 'line'
+      ? values.valuePosition === 'center'
+      : ['left', 'right'].includes(String(values.valuePosition)))
+  )
+    values.valuePosition = 'bubble'
+  const code = usageCode(entry, values, options)
   return (
     <main>
       <div className="workbench">
@@ -65,7 +78,7 @@ function Demo({ entry }: { entry: Entry }) {
         </header>
         <div className="panels" data-example={entry.id}>
           <PreviewPanel key={revision}>{entry.preview(values, options)}</PreviewPanel>
-          <div className="control-column">
+          <div className="control-column k-scroll">
             <MotionPanel list={list} value={motion} update={setMotion} interactive={interactive} />
             {Object.keys(entry.controls).length ? (
               <PropsPanel

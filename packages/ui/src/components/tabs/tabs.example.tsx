@@ -1,9 +1,19 @@
 import { Tabs, TabsList, TabsTrigger, TabsContent } from './tabs'
 import type { MotionProps } from '../../lib/motion'
-export function TabsExample(options: MotionProps = {}) {
+export function TabsExample({
+  defaultValue = 'account',
+  loop = true,
+  ...options
+}: MotionProps & {
+  defaultValue?: string
+  loop?: boolean
+  stableSize?: boolean
+  activationMode?: 'manual' | 'automatic'
+  orientation?: 'horizontal' | 'vertical'
+} = {}) {
   return (
-    <Tabs {...options} style={{ width: 'min(320px,100%)' }} defaultValue="account">
-      <TabsList aria-label="Settings">
+    <Tabs defaultValue={defaultValue} {...options} style={{ width: 'min(320px,100%)' }}>
+      <TabsList loop={loop} aria-label="Settings">
         <TabsTrigger value="account">Account</TabsTrigger>
         <TabsTrigger value="privacy">Privacy</TabsTrigger>
       </TabsList>

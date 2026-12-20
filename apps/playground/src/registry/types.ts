@@ -4,12 +4,13 @@ import type { ReactNode } from 'react'
 
 type Option = string | number
 type Control = {
+  group?: string
   label: string
   description: string
 } & (
   | { type: 'boolean' }
   | { type: 'text' }
-  | { type: 'number'; min: number; max?: number; step?: number }
+  | { type: 'number'; min: number; max?: number; step?: number; rangeLabel?: string }
   | { type: 'select'; options: readonly Option[]; segmented?: boolean }
 )
 type Controls = Record<string, Control>
@@ -29,6 +30,7 @@ export type Entry = {
   icon: LucideIcon
   category: 'Actions' | 'Data display' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays' | 'Feedback'
   description: string
+  buttonSlots?: string[]
   controls: Controls
   defaults: Props
   preview: (props: Props, options: MotionProps) => ReactNode

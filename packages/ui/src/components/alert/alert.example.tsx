@@ -1,10 +1,14 @@
 import { Alert, AlertTitle, AlertDescription } from './alert'
 import type { AlertProps } from './alert'
-export function AlertExample(options: AlertProps = {}) {
+export function AlertExample({
+  heading = 'Project update',
+  description = 'Check the latest changes before publishing.',
+  ...options
+}: AlertProps & { heading?: string; description?: string } = {}) {
   return (
     <Alert {...options}>
-      <AlertTitle>Project update</AlertTitle>
-      <AlertDescription>Check the latest changes before publishing.</AlertDescription>
+      <AlertTitle>{heading}</AlertTitle>
+      <AlertDescription>{description}</AlertDescription>
     </Alert>
   )
 }

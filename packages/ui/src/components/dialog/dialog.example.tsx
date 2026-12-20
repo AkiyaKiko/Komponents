@@ -1,3 +1,4 @@
+import type { ButtonProps } from '../button/button'
 import {
   Dialog,
   DialogTrigger,
@@ -11,6 +12,9 @@ import {
 import type { DialogContentProps } from './dialog'
 import type { DialogLayoutProps } from '../../lib/dialog-layout.example'
 export function DialogExample({
+  triggerButton,
+  primaryButton,
+  secondaryButton,
   textAlign,
   textDirection,
   textItems,
@@ -21,10 +25,15 @@ export function DialogExample({
   buttonJustify,
   buttonGap,
   ...options
-}: DialogContentProps & DialogLayoutProps = {}) {
+}: {
+  triggerButton?: ButtonProps
+  primaryButton?: ButtonProps
+  secondaryButton?: ButtonProps
+} & DialogContentProps &
+  DialogLayoutProps = {}) {
   return (
     <Dialog>
-      <DialogTrigger>Open dialog</DialogTrigger>
+      <DialogTrigger children="Open dialog" {...triggerButton} />
       <DialogContent {...options}>
         <DialogHeader
           textAlign={textAlign}
@@ -42,8 +51,8 @@ export function DialogExample({
           justify={buttonJustify}
           gap={buttonGap}
         >
-          <DialogClose>Back</DialogClose>
-          <DialogClose>Done</DialogClose>
+          <DialogClose children="Back" {...secondaryButton} />
+          <DialogClose variant="primary" children="Done" {...primaryButton} />
         </DialogFooter>
       </DialogContent>
     </Dialog>

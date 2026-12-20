@@ -85,3 +85,19 @@ export const layoutDefaults = {
   gap: 'sm',
   textAlign: 'left',
 } as const
+
+export const buttonEffectsControls = {
+  hoverEffect: {
+    type: 'select',
+    label: 'Hover effect',
+    description: 'Hover or focus the button to preview.',
+    options: ['none', 'lift', 'grow', 'glow', 'shine'],
+  },
+  clickEffect: {
+    type: 'select',
+    label: 'Click effect',
+    description: 'Click or use Enter or Space to preview.',
+    options: ['none', 'press', 'bounce', 'ripple'],
+  },
+} as const
+export const buttonEffectsDefaults = { hoverEffect: 'lift', clickEffect: 'ripple' } as const

@@ -14,6 +14,7 @@ const meta = {
     'aria-invalid': false,
   },
   argTypes: {
+    variant: { control: 'select', options: ['outline', 'soft', 'underline'] },
     size: { control: 'select', options: ['sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof Input>
@@ -24,3 +25,6 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const Disabled: Story = { args: { disabled: true } }
 export const Invalid: Story = { args: { 'aria-invalid': true, defaultValue: 'incomplete' } }
+
+export const Underline: Story = { args: { variant: 'underline' } }
+export const Soft: Story = { args: { variant: 'soft' } }

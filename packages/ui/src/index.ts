@@ -1,6 +1,7 @@
 export {
   motionPresets,
   type MotionProps,
+  type ButtonEffects,
   type MotionPreset,
   type DialogPosition,
   type LayoutProps,

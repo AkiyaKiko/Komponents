@@ -15,7 +15,7 @@ const meta = {
     direction: { control: 'select', options: ['vertical', 'horizontal'] },
     gap: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },
     textAlign: { control: 'select', options: ['left', 'center', 'right'] },
-    variant: { control: 'select', options: ['outline', 'elevated', 'muted'] },
+    variant: { control: 'select', options: ['outline', 'elevated', 'muted', 'corners'] },
     padding: { control: 'select', options: ['none', 'sm', 'md', 'lg'] },
   },
 } satisfies Meta<typeof Card>
@@ -42,3 +42,5 @@ export const Layout: Story = {
     ),
   },
 }
+
+export const Corners: Story = { args: { variant: 'corners' } }

@@ -69,12 +69,27 @@ function component(id) {
   const content = read(ui + '/components/' + id + '/' + id + '.tsx')
     .replace('../../lib/motion.js', './komponents-motion')
     .replace('../../lib/cn.js', '@/lib/utils')
+    .replace(/from '\.\.\/(\w+)\/\1\.js'/g, "from './$1'")
     .replace(/\bkomponents /g, '')
     .replace(/\b(bg|text|border|outline|ring)-([\w-]+)/g, (token, prefix, color) =>
       Object.hasOwn(light, 'k-' + color) ? prefix + '-k-' + color : token,
     )
+  // Include sibling primitives for both standalone registry installs and the local CLI.
+  const sources = [{ path: 'ui/' + id + '.tsx', type: 'registry:ui', content }, motionFile]
+  for (const [, sibling] of content.matchAll(/from '\.\/(\w+)'/g)) {
+    for (const file of component(sibling).files) {
+      if (!sources.some((item) => item.path === file.path)) sources.push(file)
+    }
+  }
   const dependencies = Object.entries(deps)
-    .filter(([name]) => content.includes("from '" + name + "'"))
+    .filter(
+      ([name]) =>
+        (name === '@tiptap/pm' && id === 'textarea') ||
+        sources.some(
+          (file) =>
+            file.content.includes("'" + name + "'") || file.content.includes("'" + name + '/'),
+        ),
+    )
     .map(([name, version]) => name + '@' + version)
   return {
     $schema: 'https://ui.shadcn.com/schema/registry-item.json',
@@ -83,7 +98,7 @@ function component(id) {
     dependencies,
     css,
     cssVars: { theme, light, dark },
-    files: [{ path: 'ui/' + id + '.tsx', type: 'registry:ui', content }, motionFile],
+    files: sources,
   }
 }
 
@@ -122,8 +137,11 @@ function add() {
   const packages = new Set(['clsx', 'tailwind-merge'])
   for (const id of ids) {
     const item = component(id)
-    item.dependencies.forEach((spec) => packages.add(spec.split('@')[0]))
-    files.set(id + '.tsx', item.files[0].content.replace('@/lib/utils', './komponents-cn'))
+    item.dependencies.forEach((spec) => packages.add(spec.slice(0, spec.lastIndexOf('@'))))
+    for (const file of item.files) {
+      if (file === motionFile) continue
+      files.set(file.path.slice(3), file.content.replace('@/lib/utils', './komponents-cn'))
+    }
   }
   const changes = []
   for (const [name, content] of files) {

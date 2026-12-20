@@ -1,8 +1,14 @@
+import { withButtons } from './button.demo'
 import {
   dialogLayoutDefaults,
   dialogLayoutArgs,
 } from '../../../../packages/ui/src/lib/dialog-layout.example'
-import { layoutControls, layoutDefaults } from './common'
+import {
+  buttonEffectsControls,
+  buttonEffectsDefaults,
+  layoutControls,
+  layoutDefaults,
+} from './common'
 import { PageProgressExample } from '../../../../packages/ui/src/components/page-progress/page-progress.example'
 import type { SkeletonProps } from '@komponents/ui'
 import {
@@ -20,7 +26,6 @@ import {
   Ratio,
   CircleAlert,
   ChartNoAxesColumn,
-  TextCursorInput,
   SquareCheck,
   ToggleLeft,
   CircleDot,
@@ -59,7 +64,7 @@ import { SpinnerExample } from '../../../../packages/ui/src/components/spinner/s
 import { AspectRatioExample } from '../../../../packages/ui/src/components/aspect-ratio/aspect-ratio.example'
 import { AlertExample } from '../../../../packages/ui/src/components/alert/alert.example'
 import { ProgressExample } from '../../../../packages/ui/src/components/progress/progress.example'
-import { FieldExample } from '../../../../packages/ui/src/components/field/field.example'
+import { field } from './input.demo'
 import { CheckboxExample } from '../../../../packages/ui/src/components/checkbox/checkbox.example'
 import { SwitchExample } from '../../../../packages/ui/src/components/switch/switch.example'
 import { RadioGroupExample } from '../../../../packages/ui/src/components/radio-group/radio-group.example'
@@ -92,6 +97,7 @@ function example(id: string) {
   return examples[
     '../../../../packages/ui/src/components/' + id + '/' + id + '.example.tsx'
   ]!.replace(/import type \{ [\w, ]+Props \} from .*\r?\n/g, '')
+    .replace('../button/button', '@/components/ui/button')
     .replace('../label/label', '@/components/ui/label')
     .replace(/Example\([^)]*\)/, 'Example()')
     .replace("'./" + id + "'", "'@/components/ui/" + id + "'")
@@ -114,6 +120,9 @@ const cycle = {
 function choice(label: string, options: readonly string[]) {
   return { label, options, type: 'select' as const, description: label }
 }
+function textField(label: string) {
+  return { type: 'text' as const, label, description: label }
+}
 function flag(label: string) {
   return { label, type: 'boolean' as const, description: label }
 }
@@ -121,15 +130,36 @@ function numeric(label: string, min: number, max?: number) {
   return { label, type: 'number' as const, description: label, min, max }
 }
 const dialogControls = {
-  textAlign: choice('Text alignment', dialogLayoutArgs.textAlign.options),
-  textDirection: choice('Text direction', dialogLayoutArgs.textDirection.options),
-  textItems: choice('Text items', dialogLayoutArgs.textItems.options),
-  textJustify: choice('Text justify', dialogLayoutArgs.textJustify.options),
-  textGap: choice('Text gap', dialogLayoutArgs.textGap.options),
-  buttonDirection: choice('Button direction', dialogLayoutArgs.buttonDirection.options),
-  buttonAlign: choice('Button alignment', dialogLayoutArgs.buttonAlign.options),
-  buttonJustify: choice('Button justify', dialogLayoutArgs.buttonJustify.options),
-  buttonGap: choice('Button gap', dialogLayoutArgs.buttonGap.options),
+  textAlign: {
+    ...choice('Text alignment', dialogLayoutArgs.textAlign.options),
+    group: 'Text layout',
+  },
+  textDirection: {
+    ...choice('Text direction', dialogLayoutArgs.textDirection.options),
+    group: 'Text layout',
+  },
+  textItems: { ...choice('Text items', dialogLayoutArgs.textItems.options), group: 'Text layout' },
+  textJustify: {
+    ...choice('Text justify', dialogLayoutArgs.textJustify.options),
+    group: 'Text layout',
+  },
+  textGap: { ...choice('Text gap', dialogLayoutArgs.textGap.options), group: 'Text layout' },
+  buttonDirection: {
+    ...choice('Button direction', dialogLayoutArgs.buttonDirection.options),
+    group: 'Button layout',
+  },
+  buttonAlign: {
+    ...choice('Button alignment', dialogLayoutArgs.buttonAlign.options),
+    group: 'Button layout',
+  },
+  buttonJustify: {
+    ...choice('Button justify', dialogLayoutArgs.buttonJustify.options),
+    group: 'Button layout',
+  },
+  buttonGap: {
+    ...choice('Button gap', dialogLayoutArgs.buttonGap.options),
+    group: 'Button layout',
+  },
 }
 const placement = choice('Position', [
   'center',
@@ -150,24 +180,29 @@ const popup = {
   sideOffset: numeric('Trigger gap (px)', 0, 48),
 }
 const popupDefaults = { side: 'bottom', align: 'center', arrow: true, sideOffset: 6 }
-function usage(id: string, props: Entry['defaults']) {
+function usage(id: string, props: Entry['defaults'], locals: string[] = []) {
   let source = example(id)
   const fields: string[] = []
+  const declarations: string[] = []
   for (const [key, value] of Object.entries(props)) {
-    if (
-      ['dialog', 'alert-dialog', 'sheet'].includes(id) &&
-      Object.hasOwn(dialogLayoutDefaults, key)
-    ) {
-      source = source.replace('{' + key + '}', JSON.stringify(value))
-    } else if (['openDelay', 'closeDelay', 'delayDuration'].includes(key)) {
-      source = source.replace('{' + key + '}', '{' + value + '}')
-    } else {
-      fields.push(
-        key + '=' + (typeof value === 'string' ? JSON.stringify(value) : '{' + value + '}'),
-      )
-    }
+    const literal = JSON.stringify(value)
+    const attr =
+      typeof value === 'string' && !/["&\\\r\n]/.test(value) ? literal : '{' + literal + '}'
+    if (locals.includes(key)) declarations.push(key + ' = ' + literal)
+    else if (!source.includes('{' + key + '}')) fields.push(key + '=' + attr)
   }
-  return source.replace('{...options}', fields.join(' ') + ' {...options}')
+  // Resolve child slots before inserting user text so braces inside a label stay literal.
+  source = source.replace(/(=?)\{([a-zA-Z]+)\}/g, (match, equals, key) => {
+    if (locals.includes(key) || !Object.hasOwn(props, key)) return match
+    const value = props[key]
+    const literal = JSON.stringify(value)
+    return equals && typeof value === 'string' && !/["&\\\r\n]/.test(value)
+      ? '=' + literal
+      : equals + '{' + literal + '}'
+  })
+  if (declarations.length)
+    source = source.replace('Example()', () => 'Example({ ' + declarations.join(', ') + ' } = {})')
+  return source.replace('{...options}', () => fields.join(' ') + ' {...options}')
 }
 export const extended: Entry[] = [
   {
@@ -175,11 +210,38 @@ export const extended: Entry[] = [
     title: 'Textarea',
     category: 'Forms',
     icon: Text,
-    description: 'Collects a longer message across several lines.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <TextareaExample {...options} />,
-    code: () => example('textarea'),
+    description:
+      'Enable rich text and select words for quick formatting, or type **bold** and press Space.',
+    controls: {
+      richText: flag('Rich text'),
+      showToolbar: flag('Formatting toolbar'),
+      floatingToolbar: flag('Floating toolbar'),
+      variant: choice('Variant', ['outline', 'soft', 'underline']),
+      placeholder: textField('Placeholder'),
+      rows: numeric('Rows', 1, 16),
+      disabled: flag('Disabled'),
+      readOnly: flag('Read only'),
+      'aria-invalid': flag('Invalid'),
+    },
+    defaults: {
+      richText: false,
+      showToolbar: true,
+      floatingToolbar: true,
+      variant: 'outline',
+      placeholder: 'Write a note…',
+      rows: 4,
+      disabled: false,
+      readOnly: false,
+      'aria-invalid': false,
+    },
+    preview: (props, options) => <TextareaExample {...props} {...options} />,
+    code: ({ showToolbar, floatingToolbar, ...props }) =>
+      usage(
+        'textarea',
+        props.richText
+          ? { ...props, showToolbar: showToolbar!, floatingToolbar: floatingToolbar! }
+          : props,
+      ),
   },
   {
     id: 'label',
@@ -187,10 +249,20 @@ export const extended: Entry[] = [
     category: 'Forms',
     icon: Type,
     description: 'Associates a caption with a form control.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <LabelExample {...options} />,
-    code: () => example('label'),
+    controls: {
+      caption: textField('Label'),
+      defaultChecked: flag('Initially checked'),
+      disabled: flag('Disabled'),
+    },
+    defaults: { caption: 'Remember me', defaultChecked: false, disabled: false },
+    preview: (props, options) => (
+      <LabelExample
+        key={String(props.defaultChecked) + '-' + props.indeterminate}
+        {...props}
+        {...options}
+      />
+    ),
+    code: (props) => usage('label', props),
   },
   {
     id: 'select',
@@ -198,9 +270,16 @@ export const extended: Entry[] = [
     category: 'Forms',
     icon: ListFilter,
     description: 'Choose a language with a themed native form control.',
-    controls: { disabled: flag('Disabled') },
-    defaults: { disabled: false },
-    preview: (props, options) => <SelectExample {...props} {...options} />,
+    controls: {
+      defaultValue: choice('Default selection', ['English', '中文', '日本語']),
+      disabled: flag('Disabled'),
+      required: flag('Required'),
+      'aria-invalid': flag('Invalid'),
+    },
+    defaults: { defaultValue: 'English', disabled: false, required: false, 'aria-invalid': false },
+    preview: (props, options) => (
+      <SelectExample key={String(props.defaultValue)} {...props} {...options} />
+    ),
     code: (props) => usage('select', props),
   },
   {
@@ -209,10 +288,13 @@ export const extended: Entry[] = [
     category: 'Layout',
     icon: Minus,
     description: 'Divides related sections horizontally or vertically.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <SeparatorExample {...options} />,
-    code: () => example('separator'),
+    controls: {
+      orientation: choice('Orientation', ['horizontal', 'vertical']),
+      spacing: numeric('Spacing (px)', 0, 40),
+    },
+    defaults: { orientation: 'horizontal', spacing: 16 },
+    preview: (props, options) => <SeparatorExample {...props} {...options} />,
+    code: (props) => usage('separator', props, ['orientation', 'spacing']),
   },
   {
     id: 'skeleton',
@@ -272,10 +354,13 @@ export const extended: Entry[] = [
     category: 'Data display',
     icon: Keyboard,
     description: 'Displays a keyboard shortcut.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <KbdExample {...options} />,
-    code: () => example('kbd'),
+    controls: {
+      modifier: choice('Modifier', ['Ctrl', '⌘', 'Alt', 'Shift']),
+      shortcut: textField('Key'),
+    },
+    defaults: { modifier: 'Ctrl', shortcut: 'K' },
+    preview: (props, options) => <KbdExample {...props} {...options} />,
+    code: (props) => usage('kbd', props),
   },
   {
     id: 'inline',
@@ -305,10 +390,16 @@ export const extended: Entry[] = [
     category: 'Actions',
     icon: Group,
     description: 'Groups related actions in a compact toolbar.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <ButtonGroupExample {...options} />,
-    code: () => example('button-group'),
+    controls: {
+      initialView: choice('Default view', ['list', 'grid']),
+      vertical: flag('Vertical'),
+      disabled: flag('Disabled'),
+    },
+    defaults: { initialView: 'list', vertical: false, disabled: false },
+    preview: (props, options) => (
+      <ButtonGroupExample key={String(props.initialView)} {...props} {...options} />
+    ),
+    code: (props) => usage('button-group', props, ['initialView', 'vertical']),
   },
   {
     id: 'scroll-area',
@@ -316,10 +407,14 @@ export const extended: Entry[] = [
     category: 'Layout',
     icon: ScrollText,
     description: 'Keeps a long list within a bounded area.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <ScrollAreaExample {...options} />,
-    code: () => example('scroll-area'),
+    controls: {
+      scrollbar: choice('Scrollbar', ['auto', 'always', 'hover', 'scroll']),
+      height: numeric('Height (px)', 70, 400),
+      dir: choice('Direction', ['ltr', 'rtl']),
+    },
+    defaults: { scrollbar: 'auto', height: 192, dir: 'ltr' },
+    preview: (props, options) => <ScrollAreaExample {...props} {...options} />,
+    code: (props) => usage('scroll-area', props, ['height']),
   },
   {
     id: 'spinner',
@@ -356,10 +451,10 @@ export const extended: Entry[] = [
     category: 'Layout',
     icon: Ratio,
     description: 'Keeps media at a consistent width-to-height ratio.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <AspectRatioExample {...options} />,
-    code: () => example('aspect-ratio'),
+    controls: { width: numeric('Width units', 1, 32), height: numeric('Height units', 1, 32) },
+    defaults: { width: 16, height: 9 },
+    preview: (props, options) => <AspectRatioExample {...props} {...options} />,
+    code: (props) => usage('aspect-ratio', props, ['width', 'height']),
   },
   {
     id: 'alert',
@@ -367,8 +462,16 @@ export const extended: Entry[] = [
     category: 'Feedback',
     icon: CircleAlert,
     description: 'Presents an inline status or warning.',
-    controls: { variant: choice('Variant', ['info', 'success', 'warning', 'destructive']) },
-    defaults: { variant: 'success' },
+    controls: {
+      variant: choice('Variant', ['info', 'success', 'warning', 'destructive']),
+      heading: textField('Title'),
+      description: textField('Description'),
+    },
+    defaults: {
+      variant: 'success',
+      heading: 'Project update',
+      description: 'Check the latest changes before publishing.',
+    },
     preview: (props, options) => <AlertExample {...props} {...options} />,
     code: (props) => usage('alert', props),
   },
@@ -410,16 +513,25 @@ export const extended: Entry[] = [
     title: 'Progress',
     category: 'Feedback',
     icon: ChartNoAxesColumn,
-    description: 'Choose Circle to set a radius, sweep angle and fill direction.',
+    description: 'Choose Gauge for a 90°, 180° or full 360° arc. The gap always faces down.',
     controls: {
       value: numeric('Value', 0),
       max: numeric('Maximum', 1),
-      showValue: flag('Value bubble'),
-      shape: choice('Shape', ['line', 'circle', 'semicircle']),
-      radius: numeric('Radius (px)', 1, 240),
-      angle: numeric('Angle (°)', 0, 360),
+      showValue: flag('Show value'),
+      valuePosition: choice('Value position', [
+        'bubble',
+        'top',
+        'bottom',
+        'left',
+        'right',
+        'center',
+      ]),
+      valueFormat: choice('Value format', ['percent', 'fraction', 'number']),
+      shape: choice('Shape', ['line', 'gauge']),
+      radius: { ...numeric('Radius (px)', 8, 240), rangeLabel: 'Adjust gauge size' },
+      angle: { ...numeric('Angle (°)', 0, 360), rangeLabel: 'Adjust sweep' },
       direction: choice('Direction', ['clockwise', 'counterclockwise']),
-      thickness: numeric('Thickness', 2, 24),
+      thickness: { ...numeric('Thickness (px)', 1, 48), rangeLabel: 'Adjust stroke weight' },
       effect: choice('Fill effect', ['none', 'flow', 'shimmer', 'fluid']),
       cycleDuration: cycle,
     },
@@ -427,6 +539,8 @@ export const extended: Entry[] = [
       value: 65,
       max: 100,
       showValue: true,
+      valuePosition: 'bubble',
+      valueFormat: 'percent',
       shape: 'line',
       radius: 64,
       angle: 360,
@@ -447,31 +561,38 @@ export const extended: Entry[] = [
               ...props,
               radius: radius!,
               direction: direction!,
-              ...(props.shape === 'circle' ? { angle: angle! } : {}),
+              angle: angle!,
             },
+        ['valueFormat'],
       ),
   },
-  {
-    id: 'field',
-    title: 'Field',
-    category: 'Forms',
-    icon: TextCursorInput,
-    description: 'Combines a label, help text and validation feedback.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <FieldExample {...options} />,
-    code: () => example('field'),
-  },
+  field,
   {
     id: 'checkbox',
     title: 'Checkbox',
     category: 'Forms',
     icon: SquareCheck,
     description: 'Toggles a value with an optional indeterminate state.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <CheckboxExample {...options} />,
-    code: () => example('checkbox'),
+    controls: {
+      caption: textField('Label'),
+      defaultChecked: flag('Initially checked'),
+      indeterminate: flag('Indeterminate'),
+      disabled: flag('Disabled'),
+    },
+    defaults: {
+      caption: 'Send updates',
+      defaultChecked: true,
+      indeterminate: false,
+      disabled: false,
+    },
+    preview: (props, options) => (
+      <CheckboxExample
+        key={String(props.defaultChecked) + '-' + props.indeterminate}
+        {...props}
+        {...options}
+      />
+    ),
+    code: (props) => usage('checkbox', props, ['indeterminate', 'defaultChecked']),
   },
   {
     id: 'switch',
@@ -479,10 +600,20 @@ export const extended: Entry[] = [
     category: 'Forms',
     icon: ToggleLeft,
     description: 'Turns a setting on or off.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <SwitchExample {...options} />,
-    code: () => example('switch'),
+    controls: {
+      caption: textField('Label'),
+      defaultChecked: flag('Initially checked'),
+      disabled: flag('Disabled'),
+    },
+    defaults: { caption: 'Notifications', defaultChecked: true, disabled: false },
+    preview: (props, options) => (
+      <SwitchExample
+        key={String(props.defaultChecked) + '-' + props.indeterminate}
+        {...props}
+        {...options}
+      />
+    ),
+    code: (props) => usage('switch', props),
   },
   {
     id: 'radio-group',
@@ -490,10 +621,24 @@ export const extended: Entry[] = [
     category: 'Forms',
     icon: CircleDot,
     description: 'Allows a single choice from a list.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <RadioGroupExample {...options} />,
-    code: () => example('radio-group'),
+    controls: {
+      defaultValue: choice('Default value', ['public', 'private']),
+      orientation: choice('Orientation', ['vertical', 'horizontal']),
+      loop: flag('Loop navigation'),
+      disabled: flag('Disabled'),
+      required: flag('Required'),
+    },
+    defaults: {
+      defaultValue: 'public',
+      orientation: 'vertical',
+      loop: true,
+      disabled: false,
+      required: false,
+    },
+    preview: (props, options) => (
+      <RadioGroupExample key={String(props.defaultValue)} {...props} {...options} />
+    ),
+    code: (props) => usage('radio-group', props),
   },
   {
     id: 'slider',
@@ -502,33 +647,49 @@ export const extended: Entry[] = [
     icon: SlidersHorizontal,
     description: 'Adjusts one or more values along a range.',
     controls: {
-      max: { type: 'number', label: 'Maximum', description: 'Upper bound.', min: 1 },
-      defaultValue: {
-        type: 'number',
-        label: 'Default value',
-        description: 'Starting value, limited by Maximum.',
-        min: 0,
-      },
-      showValue: {
-        type: 'boolean',
-        label: 'Value bubble',
-        description: 'Show the current value when dragging.',
-      },
+      min: numeric('Minimum', -1000, 9999),
+      max: numeric('Maximum', 1, 10000),
+      step: numeric('Step', 1, 1000),
+      defaultValue: numeric('Default value', -1000, 10000),
+      range: flag('Range selection'),
+      endValue: numeric('Upper value', -1000, 10000),
+      orientation: choice('Orientation', ['horizontal', 'vertical']),
+      inverted: flag('Inverted'),
+      disabled: flag('Disabled'),
+      showValue: flag('Value bubble'),
+      suffix: textField('Value suffix'),
     },
-    defaults: { max: 100, defaultValue: 40, showValue: true },
-    preview: ({ max, defaultValue, showValue }, options) => (
+    defaults: {
+      min: 0,
+      max: 100,
+      step: 1,
+      defaultValue: 40,
+      range: false,
+      endValue: 80,
+      orientation: 'horizontal',
+      inverted: false,
+      disabled: false,
+      showValue: true,
+      suffix: '',
+    },
+    preview: ({ defaultValue, range, endValue, ...props }, options) => (
       <SliderExample
-        key={max + '-' + defaultValue}
-        max={Number(max)}
-        defaultValue={[Number(defaultValue)]}
-        showValue={!!showValue}
+        key={[props.min, props.max, props.step, defaultValue, range, endValue].join('-')}
+        {...props}
+        defaultValue={range ? [Number(defaultValue), Number(endValue)] : [Number(defaultValue)]}
+        labels={range ? ['Lower value', 'Upper value'] : undefined}
         {...options}
       />
     ),
-    code: ({ max, defaultValue, showValue }) =>
-      configuredExample(
-        'slider',
-        'max={' + max + '} defaultValue={[' + defaultValue + ']} showValue={' + showValue + '}',
+    code: ({ defaultValue, range, endValue, ...props }) =>
+      usage('slider', props, ['orientation', 'suffix']).replace(
+        /<Slider\s+/,
+        () =>
+          '<Slider defaultValue={[' +
+          defaultValue +
+          (range ? ', ' + endValue : '') +
+          ']} ' +
+          (range ? 'labels={["Lower value", "Upper value"]} ' : ''),
       ),
   },
   {
@@ -537,10 +698,12 @@ export const extended: Entry[] = [
     category: 'Actions',
     icon: Bold,
     description: 'Keeps an action pressed until it is toggled again.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <ToggleExample {...options} />,
-    code: () => example('toggle'),
+    controls: { defaultPressed: flag('Initially pressed'), disabled: flag('Disabled') },
+    defaults: { defaultPressed: false, disabled: false },
+    preview: (props, options) => (
+      <ToggleExample key={String(props.defaultPressed)} {...props} {...options} />
+    ),
+    code: (props) => usage('toggle', props),
   },
   {
     id: 'toggle-group',
@@ -548,10 +711,24 @@ export const extended: Entry[] = [
     category: 'Actions',
     icon: AlignLeft,
     description: 'Selects one or several related actions.',
-    controls: { allowEmpty: flag('Allow empty selection') },
-    defaults: { allowEmpty: false },
-    preview: (props, options) => <ToggleGroupExample {...props} {...options} />,
-    code: (props) => usage('toggle-group', props),
+    controls: {
+      multiple: flag('Multiple selection'),
+      allowEmpty: flag('Allow empty selection'),
+      orientation: choice('Orientation', ['horizontal', 'vertical']),
+      disabled: flag('Disabled'),
+      loop: flag('Loop navigation'),
+    },
+    defaults: {
+      multiple: false,
+      allowEmpty: false,
+      orientation: 'horizontal',
+      disabled: false,
+      loop: true,
+    },
+    preview: (props, options) => (
+      <ToggleGroupExample key={String(props.multiple)} {...props} {...options} />
+    ),
+    code: (props) => usage('toggle-group', props, ['multiple']),
   },
   {
     id: 'avatar',
@@ -559,10 +736,17 @@ export const extended: Entry[] = [
     category: 'Data display',
     icon: CircleUser,
     description: 'Displays a profile image with a fallback.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <AvatarExample {...options} />,
-    code: () => example('avatar'),
+    controls: {
+      fallback: textField('Initials'),
+      src: textField('Image URL'),
+      alt: textField('Image description'),
+      delayMs: numeric('Fallback delay (ms)', 0, 3000),
+    },
+    defaults: { fallback: 'AK', src: '', alt: 'Akiya', delayMs: 0 },
+    preview: (props, options) => (
+      <AvatarExample key={String(props.delayMs) + props.src} {...props} {...options} />
+    ),
+    code: (props) => usage('avatar', props),
   },
   {
     id: 'tabs',
@@ -570,10 +754,24 @@ export const extended: Entry[] = [
     category: 'Navigation',
     icon: PanelsTopLeft,
     description: 'Switches between related views with arrow keys.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <TabsExample {...options} />,
-    code: () => example('tabs'),
+    controls: {
+      defaultValue: choice('Default tab', ['account', 'privacy']),
+      stableSize: flag('Stable size'),
+      activationMode: choice('Activation', ['automatic', 'manual']),
+      orientation: choice('Orientation', ['horizontal', 'vertical']),
+      loop: flag('Loop navigation'),
+    },
+    defaults: {
+      defaultValue: 'account',
+      stableSize: true,
+      activationMode: 'automatic',
+      orientation: 'horizontal',
+      loop: true,
+    },
+    preview: (props, options) => (
+      <TabsExample key={String(props.defaultValue)} {...props} {...options} />
+    ),
+    code: (props) => usage('tabs', props),
   },
   {
     id: 'accordion',
@@ -581,22 +779,34 @@ export const extended: Entry[] = [
     category: 'Data display',
     icon: ListCollapse,
     description: 'Expands one or more sections of content.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <AccordionExample {...options} />,
-    code: () => example('accordion'),
+    controls: {
+      multiple: flag('Multiple sections'),
+      collapsible: flag('Collapsible'),
+      defaultPanel: choice('Default section', ['one', 'two']),
+      disabled: flag('Disabled'),
+    },
+    defaults: { multiple: false, collapsible: true, defaultPanel: 'one', disabled: false },
+    preview: (props, options) => (
+      <AccordionExample key={String(props.multiple) + props.defaultPanel} {...props} {...options} />
+    ),
+    code: (props) => usage('accordion', props, ['multiple', 'collapsible', 'defaultPanel']),
   },
-  {
-    id: 'collapsible',
-    title: 'Collapsible',
-    category: 'Data display',
-    icon: ChevronsUpDown,
-    description: 'Toggles the visibility of extra content.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <CollapsibleExample {...options} />,
-    code: () => example('collapsible'),
-  },
+  withButtons(
+    {
+      id: 'collapsible',
+      title: 'Collapsible',
+      category: 'Data display',
+      icon: ChevronsUpDown,
+      description: 'Toggles the visibility of extra content.',
+      controls: { defaultOpen: flag('Initially open'), disabled: flag('Disabled') },
+      defaults: { defaultOpen: false, disabled: false },
+      preview: (props, options, parts) => (
+        <CollapsibleExample {...parts} key={String(props.defaultOpen)} {...props} {...options} />
+      ),
+      code: (props) => usage('collapsible', props),
+    },
+    { trigger: 'Project details' },
+  ),
   {
     id: 'table',
     title: 'Table',
@@ -605,6 +815,7 @@ export const extended: Entry[] = [
     description:
       'Edit cells and headers, or select rows and columns to work on their intersection. Enter saves and Escape cancels.',
     controls: {
+      label: textField('Table title'),
       variant: choice('Style', ['plain', 'striped', 'grid']),
       compact: flag('Compact rows'),
       sortable: flag('Column sorting'),
@@ -619,6 +830,7 @@ export const extended: Entry[] = [
       deleteDuration: numeric('Delete duration (ms)', 0, 3000),
     },
     defaults: {
+      label: 'Projects',
       variant: 'striped',
       compact: false,
       sortable: true,
@@ -641,10 +853,14 @@ export const extended: Entry[] = [
     category: 'Navigation',
     icon: ChevronRight,
     description: 'Shows the path to the current page.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <BreadcrumbExample {...options} />,
-    code: () => example('breadcrumb'),
+    controls: {
+      root: textField('Root'),
+      separator: choice('Separator', ['/', '›', '→', '·']),
+      current: textField('Current page'),
+    },
+    defaults: { root: 'Home', separator: '/', current: 'Projects' },
+    preview: (props, options) => <BreadcrumbExample {...props} {...options} />,
+    code: (props) => usage('breadcrumb', props),
   },
   {
     id: 'pagination',
@@ -652,55 +868,69 @@ export const extended: Entry[] = [
     category: 'Navigation',
     icon: Ellipsis,
     description: 'Moves between numbered pages.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <PaginationExample {...options} />,
-    code: () => example('pagination'),
+    controls: { count: numeric('Pages', 1, 10), current: numeric('Current page', 1, 10) },
+    defaults: { count: 3, current: 2 },
+    preview: (props, options) => <PaginationExample {...props} {...options} />,
+    code: (props) => usage('pagination', props, ['count', 'current']),
   },
-  {
-    id: 'dialog',
-    title: 'Dialog',
-    category: 'Overlays',
-    icon: AppWindow,
-    description: 'Choose a position, then arrange the text and buttons independently.',
-    controls: { position: placement, ...dialogControls },
-    defaults: { position: 'center', ...dialogLayoutDefaults },
-    preview: (props, options) => <DialogExample {...props} {...options} />,
-    code: (props) => usage('dialog', props),
-  },
-  {
-    id: 'sheet',
-    title: 'Sheet',
-    category: 'Overlays',
-    icon: PanelRight,
-    description: 'Opens a side panel for secondary tasks.',
-    controls: { side, ...dialogControls },
-    defaults: { side: 'right', ...dialogLayoutDefaults },
-    preview: (props, options) => <SheetExample {...props} {...options} />,
-    code: (props) => usage('sheet', props),
-  },
-  {
-    id: 'alert-dialog',
-    title: 'AlertDialog',
-    category: 'Overlays',
-    icon: TriangleAlert,
-    description: 'Ask for confirmation with separate text and action layouts.',
-    controls: { position: placement, ...dialogControls },
-    defaults: { position: 'center', ...dialogLayoutDefaults },
-    preview: (props, options) => <AlertDialogExample {...props} {...options} />,
-    code: (props) => usage('alert-dialog', props),
-  },
-  {
-    id: 'dropdown-menu',
-    title: 'DropdownMenu',
-    category: 'Overlays',
-    icon: Menu,
-    description: 'Opens a menu of keyboard-accessible actions.',
-    controls: { ...popup },
-    defaults: { ...popupDefaults },
-    preview: (props, options) => <DropdownMenuExample {...props} {...options} />,
-    code: (props) => usage('dropdown-menu', props),
-  },
+  withButtons(
+    {
+      id: 'dialog',
+      title: 'Dialog',
+      category: 'Overlays',
+      icon: AppWindow,
+      description: 'Choose a position, then arrange the text and buttons independently.',
+      controls: { position: placement, ...dialogControls },
+      defaults: { position: 'center', ...dialogLayoutDefaults },
+      preview: (props, options, parts) => <DialogExample {...parts} {...props} {...options} />,
+      code: (props) => usage('dialog', props),
+    },
+    { trigger: 'Open dialog', primary: 'Done', secondary: 'Back' },
+  ),
+  withButtons(
+    {
+      id: 'sheet',
+      title: 'Sheet',
+      category: 'Overlays',
+      icon: PanelRight,
+      description: 'Opens a side panel for secondary tasks.',
+      controls: { side, ...dialogControls },
+      defaults: { side: 'right', ...dialogLayoutDefaults },
+      preview: (props, options, parts) => <SheetExample {...parts} {...props} {...options} />,
+      code: (props) => usage('sheet', props),
+    },
+    { trigger: 'View details', primary: 'Done', secondary: 'Back' },
+  ),
+  withButtons(
+    {
+      id: 'alert-dialog',
+      title: 'AlertDialog',
+      category: 'Overlays',
+      icon: TriangleAlert,
+      description: 'Ask for confirmation with separate text and action layouts.',
+      controls: { position: placement, ...dialogControls },
+      defaults: { position: 'center', ...dialogLayoutDefaults },
+      preview: (props, options, parts) => <AlertDialogExample {...parts} {...props} {...options} />,
+      code: (props) => usage('alert-dialog', props),
+    },
+    { trigger: 'Remove draft', primary: 'Confirm', secondary: 'Cancel' },
+  ),
+  withButtons(
+    {
+      id: 'dropdown-menu',
+      title: 'DropdownMenu',
+      category: 'Overlays',
+      icon: Menu,
+      description: 'Opens a menu of keyboard-accessible actions.',
+      controls: { ...popup },
+      defaults: { ...popupDefaults },
+      preview: (props, options, parts) => (
+        <DropdownMenuExample {...parts} {...props} {...options} />
+      ),
+      code: (props) => usage('dropdown-menu', props),
+    },
+    { trigger: 'Actions' },
+  ),
   {
     id: 'context-menu',
     title: 'ContextMenu',
@@ -712,17 +942,20 @@ export const extended: Entry[] = [
     preview: (props, options) => <ContextMenuExample {...props} {...options} />,
     code: (props) => usage('context-menu', props),
   },
-  {
-    id: 'popover',
-    title: 'Popover',
-    category: 'Overlays',
-    icon: MessageSquare,
-    description: 'Displays contextual content beside a trigger.',
-    controls: { ...popup },
-    defaults: { ...popupDefaults },
-    preview: (props, options) => <PopoverExample {...props} {...options} />,
-    code: (props) => usage('popover', props),
-  },
+  withButtons(
+    {
+      id: 'popover',
+      title: 'Popover',
+      category: 'Overlays',
+      icon: MessageSquare,
+      description: 'Displays contextual content beside a trigger.',
+      controls: { ...popup },
+      defaults: { ...popupDefaults },
+      preview: (props, options, parts) => <PopoverExample {...parts} {...props} {...options} />,
+      code: (props) => usage('popover', props),
+    },
+    { trigger: 'More info' },
+  ),
   {
     id: 'hover-card',
     title: 'HoverCard',
@@ -738,26 +971,35 @@ export const extended: Entry[] = [
     preview: (props, options) => <HoverCardExample {...props} {...options} />,
     code: (props) => usage('hover-card', props),
   },
-  {
-    id: 'tooltip',
-    title: 'Tooltip',
-    category: 'Overlays',
-    icon: MessageCircle,
-    description: 'Shows a hint on hover or keyboard focus.',
-    controls: { ...popup, delayDuration: numeric('Hover delay (ms)', 0, 5000) },
-    defaults: { ...popupDefaults, side: 'top', delayDuration: 200 },
-    preview: (props, options) => <TooltipExample {...props} {...options} />,
-    code: (props) => usage('tooltip', props),
-  },
+  withButtons(
+    {
+      id: 'tooltip',
+      title: 'Tooltip',
+      category: 'Overlays',
+      icon: MessageCircle,
+      description: 'Shows a hint on hover or keyboard focus.',
+      controls: { ...popup, delayDuration: numeric('Hover delay (ms)', 0, 5000) },
+      defaults: { ...popupDefaults, side: 'top', delayDuration: 200 },
+      preview: (props, options, parts) => <TooltipExample {...parts} {...props} {...options} />,
+      code: (props) => usage('tooltip', props),
+    },
+    { trigger: 'Hover or focus' },
+  ),
   {
     id: 'icon-button',
     title: 'IconButton',
     category: 'Actions',
     icon: Star,
     description: 'Provides a compact action with a required accessible name.',
-    controls: {},
-    defaults: {},
-    preview: (_, options) => <IconButtonExample {...options} />,
-    code: () => example('icon-button'),
+    controls: {
+      ...buttonEffectsControls,
+      disabled: flag('Disabled'),
+      favorite: flag('Initially selected'),
+    },
+    defaults: { ...buttonEffectsDefaults, disabled: false, favorite: false },
+    preview: (props, options) => (
+      <IconButtonExample key={String(props.favorite)} {...props} {...options} />
+    ),
+    code: (props) => usage('icon-button', props, ['favorite']),
   },
 ]

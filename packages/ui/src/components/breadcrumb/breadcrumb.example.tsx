@@ -1,11 +1,16 @@
 import { Breadcrumb, BreadcrumbLink, BreadcrumbSeparator } from './breadcrumb'
 import type { MotionProps } from '../../lib/motion'
-export function BreadcrumbExample(options: MotionProps = {}) {
+export function BreadcrumbExample({
+  root = 'Home',
+  separator = '/',
+  current = 'Projects',
+  ...options
+}: MotionProps & { root?: string; separator?: string; current?: string } = {}) {
   return (
     <Breadcrumb {...options}>
-      <BreadcrumbLink href="/">Home</BreadcrumbLink>
-      <BreadcrumbSeparator />
-      <span aria-current="page">Projects</span>
+      <BreadcrumbLink href="/">{root}</BreadcrumbLink>
+      <BreadcrumbSeparator>{separator}</BreadcrumbSeparator>
+      <span aria-current="page">{current}</span>
     </Breadcrumb>
   )
 }

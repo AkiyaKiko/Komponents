@@ -3,22 +3,12 @@ import type { ComponentPropsWithRef as Props } from 'react'
 import { DropdownMenu as UI } from 'radix-ui'
 
 import { motionProps, listProps, type StaggerProps, type MotionProps } from '../../lib/motion.js'
+import { buttonPart, type ButtonPartProps } from '../button/button.js'
 import { cn } from '../../lib/cn.js'
 export const DropdownMenu = UI.Root
 export type DropdownMenuProps = Props<typeof UI.Root>
-export type DropdownMenuTriggerProps = MotionProps & Props<typeof UI.Trigger>
-export function DropdownMenuTrigger({ className, ...props }: DropdownMenuTriggerProps) {
-  if (props.asChild) return <UI.Trigger {...motionProps(props)} className={className} />
-  return (
-    <UI.Trigger
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type DropdownMenuTriggerProps = ButtonPartProps
+export const DropdownMenuTrigger = buttonPart(UI.Trigger)
 export type DropdownMenuContentProps = StaggerProps &
   MotionProps &
   Props<typeof UI.Content> & { arrow?: boolean }

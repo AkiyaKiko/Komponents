@@ -19,7 +19,7 @@ export const card = defineDemo({
     variant: {
       type: 'select',
       label: 'Variant',
-      options: ['outline', 'elevated', 'muted'],
+      options: ['outline', 'elevated', 'muted', 'corners'],
       description: 'Sets the background, border and shadow.',
     },
     ...layoutControls,

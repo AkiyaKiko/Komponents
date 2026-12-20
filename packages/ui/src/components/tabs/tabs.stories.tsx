@@ -12,8 +12,20 @@ const meta = {
       },
     },
   },
-  args: { motion: 'slide-left', exitMotion: 'slide-right', motionDuration: 360 },
-  argTypes: motionControls,
+  args: {
+    stableSize: true,
+    activationMode: 'automatic',
+    orientation: 'horizontal',
+    loop: true,
+    motion: 'slide-left',
+    exitMotion: 'slide-right',
+    motionDuration: 360,
+  },
+  argTypes: {
+    ...motionControls,
+    orientation: { control: 'select', options: ['horizontal', 'vertical'] },
+    activationMode: { control: 'select', options: ['automatic', 'manual'] },
+  },
 } satisfies Meta<typeof TabsExample>
 export default meta
 type Story = StoryObj<typeof meta>

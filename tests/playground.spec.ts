@@ -80,3 +80,32 @@ test('mobile navigation, grid toggle, zoom and fullscreen preview', async ({ pag
   await expect(page.getByTestId('preview')).toHaveText('Published')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
+
+test('properties adapt to the available panel width without resetting edits', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/#dialog')
+  const panel = page.getByRole('region', { name: 'Properties' })
+  const groups = panel.locator('.property-group')
+  await expect(groups).toHaveCount(2)
+  const columns = () =>
+    groups.evaluateAll(
+      (nodes) => new Set(nodes.map((node) => node.getBoundingClientRect().left)).size,
+    )
+  await expect.poll(columns).toBe(2)
+  await panel.getByLabel('Text alignment', { exact: true }).selectOption('right')
+  await panel.getByRole('button', { name: 'Primary', exact: true }).click()
+  const label = panel.getByLabel('Primary label')
+  await label.fill('Apply')
+  for (const [width, count] of [
+    [1280, 1],
+    [900, 2],
+    [390, 1],
+    [1920, 2],
+  ] as const) {
+    await page.setViewportSize({ width, height: 840 })
+    await expect.poll(columns).toBe(count)
+    await expect(label).toHaveValue('Apply')
+    await expect(panel.getByLabel('Text alignment', { exact: true })).toHaveValue('right')
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  }
+})

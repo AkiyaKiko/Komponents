@@ -25,6 +25,11 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
           test -f apps/playground/dist/r/button.json
+          test -s apps/playground/dist/llms.txt
+          test -s apps/playground/dist/llms-full.txt
+          test -s apps/playground/dist/ai/index.json
+          test -s apps/playground/dist/ai/components/button.md
+          test -s apps/playground/dist/ai/tokens.json
           test -f apps/storybook/storybook-static/iframe.html
           mv apps/storybook/storybook-static apps/playground/dist/storybook
       - uses: actions/upload-pages-artifact@v5

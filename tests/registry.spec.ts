@@ -26,6 +26,9 @@ test('each registry item has editable React source and a working example', async
     await page.goto('/#' + id)
     await expect(page.getByRole('region', { name: 'Usage' })).toContainText('@/components/ui/' + id)
     await expect(page.getByRole('region', { name: 'Usage' })).not.toContainText('../../lib/motion')
+    await expect(
+      page.getByRole('region', { name: 'Properties' }).locator('.fields label').first(),
+    ).toBeVisible()
     await expect(page.getByTestId('preview').locator('.sample > *').first()).toBeAttached()
   }
   expect(errors).toEqual([])
@@ -55,7 +58,7 @@ test('form controls, tabs and select support keyboard interaction', async ({ pag
   await page.getByRole('tab', { name: 'Account' }).press('ArrowRight')
   await expect(page.getByRole('tabpanel')).toContainText('Choose who')
   await page.goto('/#select')
-  const picker = page.getByRole('combobox', { name: 'Language' })
+  const picker = page.getByTestId('preview').getByRole('combobox', { name: 'Language' })
   await picker.press('Space')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
@@ -64,4 +67,41 @@ test('form controls, tabs and select support keyboard interaction', async ({ pag
   await expect(picker).toHaveValue('日本語')
   await page.getByRole('switch', { name: 'Disabled' }).click()
   await expect(picker).toBeDisabled()
+})
+
+test('source viewer exposes the Input file used by Field', async ({ page }) => {
+  await page.goto('/#field')
+  await page.getByRole('button', { name: 'Install' }).click()
+  const modal = page.getByRole('dialog', { name: 'Field source' })
+  await expect(modal.getByRole('region', { name: 'input.tsx' })).toContainText(
+    'export function Input',
+  )
+})
+
+test('AI guides work without JavaScript and match the install registry', async ({ request }) => {
+  const base = 'https://akiyakiko.github.io/Komponents/'
+  const ids: string[] = await (await request.get('/r/index.json')).json()
+  const index = await (await request.get('/ai/index.json')).json()
+  const short = await (await request.get('/llms.txt')).text()
+  const full = await (await request.get('/llms-full.txt')).text()
+  const tokens = await (await request.get('/ai/tokens.json')).json()
+  const item = await (await request.get('/r/button.json')).json()
+  expect(index.components).toHaveLength(ids.length)
+  expect(short).toContain(base + 'ai/design.md')
+  expect(full).toContain('export interface MotionProps')
+  for (const mode of ['light', 'dark']) {
+    expect(tokens.modes.primary[mode]).toBe(item.cssVars[mode]['k-primary'])
+  }
+  for (const id of ids) {
+    const path = 'ai/components/' + id + '.md'
+    const doc = await (await request.get('/' + path)).text()
+    expect(index.components).toContainEqual(
+      expect.objectContaining({ id, docs: base + path, registry: base + 'r/' + id + '.json' }),
+    )
+    expect(short).toContain(base + path)
+    expect(full).toContain(doc.trim())
+    expect(doc).toContain('@/components/ui/' + id)
+    expect(doc).toContain('## API')
+    expect(doc).not.toContain('...options')
+  }
 })

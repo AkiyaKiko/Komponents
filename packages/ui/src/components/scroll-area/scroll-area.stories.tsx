@@ -1,10 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ScrollArea } from './scroll-area'
 import { ScrollAreaExample } from './scroll-area.example'
 const meta = {
   title: 'Layout/ScrollArea',
-  component: ScrollArea,
+  component: ScrollAreaExample,
+  args: { height: 192, scrollbar: 'auto' },
+  argTypes: { scrollbar: { control: 'select', options: ['auto', 'always', 'hover', 'scroll'] } },
   parameters: { docs: { description: { component: 'Keeps a long list within a bounded area.' } } },
-} satisfies Meta<typeof ScrollArea>
+} satisfies Meta<typeof ScrollAreaExample>
 export default meta
-export const Default: StoryObj = { render: () => <ScrollAreaExample /> }
+export const Default: StoryObj<typeof meta> = {}

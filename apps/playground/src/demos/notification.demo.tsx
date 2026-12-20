@@ -29,13 +29,29 @@ export const notification = defineDemo({
       options: ['Auto', 1, 2, 3, 5],
       description: 'Auto fits the available height.',
     },
+    variant: {
+      type: 'select',
+      label: 'Variant',
+      options: ['mixed', 'info', 'success', 'warning', 'error'],
+      description: 'Style of new messages.',
+    },
+    title: { type: 'text', label: 'Title', description: 'Prefix for each numbered message.' },
+    description: { type: 'text', label: 'Message', description: 'Message body.' },
     pauseOnHover: {
       type: 'boolean',
       label: 'Pause on hover',
       description: 'Pause the timer while hovering.',
     },
   },
-  defaults: { position: 'top-right', duration: 5000, maxVisible: 'Auto', pauseOnHover: true },
+  defaults: {
+    variant: 'mixed',
+    title: 'Export',
+    description: 'Your design tokens are ready to download.',
+    position: 'top-right',
+    duration: 5000,
+    maxVisible: 'Auto',
+    pauseOnHover: true,
+  },
   preview: ({ maxVisible, ...props }, options) => (
     <NotificationExample
       {...props}
@@ -43,12 +59,16 @@ export const notification = defineDemo({
       {...options}
     />
   ),
-  code: ({ maxVisible, pauseOnHover, ...props }) =>
+  code: ({ maxVisible, pauseOnHover, title, description, variant, ...props }) =>
     source
       .replace('../button/button', '@/components/ui/button')
       .replace("'./notification'", "'@/components/ui/notification'")
       .replace(/,\s*type NotificationProviderProps,?/, '')
       .replace(/NotificationExample\([^)]*\)/, 'NotificationExample()')
+      .replace(
+        /<Actions\s[^>]*\/>/,
+        () => '<Actions' + attributes({ variant, title, description }) + ' />',
+      )
       .replace(
         '{...options}',
         (

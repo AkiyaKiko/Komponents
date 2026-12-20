@@ -15,6 +15,8 @@ const meta = {
     value: 65,
     max: 100,
     showValue: true,
+    valuePosition: 'bubble',
+    valueFormat: 'percent',
     shape: 'line',
     radius: 64,
     angle: 360,
@@ -24,11 +26,24 @@ const meta = {
     cycleDuration: 1600,
   },
   argTypes: {
-    shape: { control: 'select', options: ['line', 'circle', 'semicircle'] },
+    valuePosition: {
+      if: { arg: 'showValue', truthy: true },
+      control: 'select',
+      options: ['bubble', 'center', 'top', 'bottom', 'left', 'right'],
+      description:
+        'Center for gauges, left and right for lines. Both support bubble, top and bottom.',
+    },
+    valueFormat: { control: 'select', options: ['percent', 'fraction', 'number'] },
+    shape: { control: 'select', options: ['line', 'gauge'] },
     effect: { control: 'select', options: ['none', 'flow', 'shimmer', 'fluid'] },
-    radius: { control: { type: 'range', min: 8, max: 200 } },
-    angle: { control: { type: 'range', min: 0, max: 360 } },
-    direction: { control: 'select', options: ['clockwise', 'counterclockwise'] },
+    thickness: { control: { type: 'range', min: 1, max: 48 } },
+    radius: { if: { arg: 'shape', eq: 'gauge' }, control: { type: 'range', min: 8, max: 200 } },
+    angle: { if: { arg: 'shape', eq: 'gauge' }, control: { type: 'range', min: 0, max: 360 } },
+    direction: {
+      if: { arg: 'shape', eq: 'gauge' },
+      control: 'select',
+      options: ['clockwise', 'counterclockwise'],
+    },
   },
 } satisfies Meta<typeof ProgressExample>
 export default meta
@@ -36,8 +51,17 @@ type Story = StoryObj<typeof meta>
 export const Default: Story = {}
 export const Flow: Story = { args: { effect: 'flow' } }
 export const Fluid: Story = { args: { effect: 'fluid', thickness: 18 } }
-export const Circle: Story = { args: { shape: 'circle' } }
-export const Half: Story = { args: { shape: 'semicircle' } }
 export const Gauge: Story = {
-  args: { shape: 'circle', angle: 240, direction: 'counterclockwise', effect: 'flow' },
+  args: {
+    shape: 'gauge',
+    angle: 240,
+    valuePosition: 'center',
+    direction: 'counterclockwise',
+    effect: 'flow',
+  },
 }
+export const Quarter: Story = { args: { shape: 'gauge', angle: 90 } }
+export const Half: Story = { args: { shape: 'gauge', angle: 180 } }
+export const Ring: Story = { args: { shape: 'gauge', angle: 360 } }
+
+export const SideLabel: Story = { args: { valuePosition: 'right' } }

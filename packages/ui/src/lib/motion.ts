@@ -1,5 +1,5 @@
 import { Children, cloneElement, isValidElement, type ReactNode } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, MouseEventHandler } from 'react'
 
 export const motionPresets = [
   'fade',
@@ -172,4 +172,55 @@ export function layoutClasses({ direction, align, justify, gap, textAlign }: Lay
     gap && { none: 'gap-0', sm: 'gap-2', md: 'gap-4', lg: 'gap-6' }[gap],
     textAlign && { left: 'text-left', center: 'text-center', right: 'text-right' }[textAlign],
   ]
+}
+
+export interface ButtonEffects {
+  hoverEffect?: 'none' | 'lift' | 'grow' | 'glow' | 'shine'
+  clickEffect?: 'none' | 'press' | 'bounce' | 'ripple'
+}
+
+export function buttonEffects({
+  hoverEffect,
+  clickEffect,
+  motion,
+  motionDuration,
+  onClick,
+}: ButtonEffects & MotionProps & { onClick?: MouseEventHandler<HTMLButtonElement> }) {
+  if (motion === false) return { onClick }
+  const play: MouseEventHandler<HTMLButtonElement> = (event) => {
+    const button = event.currentTarget
+    onClick?.(event)
+    if (
+      event.defaultPrevented ||
+      button.disabled ||
+      !button.animate ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    )
+      return
+    const duration = durationMs(motionDuration ?? (clickEffect === 'press' ? 180 : 400))
+    if (clickEffect === 'ripple') {
+      const wave = button.querySelector<HTMLElement>('[data-k-wave]')
+      if (!wave) return
+      const rect = button.getBoundingClientRect()
+      const x = event.detail ? ((event.clientX - rect.left) / rect.width) * 100 : 50
+      const y = event.detail ? ((event.clientY - rect.top) / rect.height) * 100 : 50
+      const at = ' at ' + x + '% ' + y + '%)'
+      wave.animate(
+        [
+          { clipPath: 'circle(0%' + at, opacity: 0.28 },
+          { clipPath: 'circle(150%' + at, opacity: 0 },
+        ],
+        { duration, easing: 'ease-out' },
+      )
+    } else {
+      button.animate(
+        { scale: clickEffect === 'bounce' ? ['1', '.9', '1.07', '.98', '1'] : ['1', '.94', '1'] },
+        { duration, easing: 'ease-out' },
+      )
+    }
+  }
+  return {
+    'data-k-hover': hoverEffect && hoverEffect !== 'none' ? hoverEffect : undefined,
+    onClick: clickEffect && clickEffect !== 'none' ? play : onClick,
+  }
 }

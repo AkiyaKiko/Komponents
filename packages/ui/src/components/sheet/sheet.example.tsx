@@ -1,3 +1,4 @@
+import type { ButtonProps } from '../button/button'
 import {
   Sheet,
   SheetTrigger,
@@ -11,6 +12,9 @@ import {
 import type { SheetContentProps } from './sheet'
 import type { DialogLayoutProps } from '../../lib/dialog-layout.example'
 export function SheetExample({
+  triggerButton,
+  primaryButton,
+  secondaryButton,
   textAlign,
   textDirection,
   textItems,
@@ -21,10 +25,15 @@ export function SheetExample({
   buttonJustify,
   buttonGap,
   ...options
-}: SheetContentProps & DialogLayoutProps = {}) {
+}: {
+  triggerButton?: ButtonProps
+  primaryButton?: ButtonProps
+  secondaryButton?: ButtonProps
+} & SheetContentProps &
+  DialogLayoutProps = {}) {
   return (
     <Sheet>
-      <SheetTrigger>View details</SheetTrigger>
+      <SheetTrigger children="View details" {...triggerButton} />
       <SheetContent {...options}>
         <SheetHeader
           textAlign={textAlign}
@@ -42,8 +51,8 @@ export function SheetExample({
           justify={buttonJustify}
           gap={buttonGap}
         >
-          <SheetClose>Back</SheetClose>
-          <SheetClose>Done</SheetClose>
+          <SheetClose children="Back" {...secondaryButton} />
+          <SheetClose variant="primary" children="Done" {...primaryButton} />
         </SheetFooter>
       </SheetContent>
     </Sheet>

@@ -1,14 +1,12 @@
-import { Field } from './field'
-import type { MotionProps } from '../../lib/motion'
-export function FieldExample(options: MotionProps = {}) {
+import { Field, type FieldProps } from './field'
+export function FieldExample(options: Partial<FieldProps> = {}) {
   return (
     <Field
-      {...options}
       label="Email"
       hint="Used for notifications."
-      error="Enter a valid email."
+      placeholder="Enter your email"
       type="email"
-      defaultValue="alex"
+      {...options}
     />
   )
 }

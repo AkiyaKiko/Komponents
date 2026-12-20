@@ -1,3 +1,4 @@
+import type { ButtonProps } from '../button/button'
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -12,6 +13,9 @@ import {
 import type { AlertDialogContentProps } from './alert-dialog'
 import type { DialogLayoutProps } from '../../lib/dialog-layout.example'
 export function AlertDialogExample({
+  triggerButton,
+  primaryButton,
+  secondaryButton,
   textAlign,
   textDirection,
   textItems,
@@ -22,10 +26,15 @@ export function AlertDialogExample({
   buttonJustify,
   buttonGap,
   ...options
-}: AlertDialogContentProps & DialogLayoutProps = {}) {
+}: {
+  triggerButton?: ButtonProps
+  primaryButton?: ButtonProps
+  secondaryButton?: ButtonProps
+} & AlertDialogContentProps &
+  DialogLayoutProps = {}) {
   return (
     <AlertDialog>
-      <AlertDialogTrigger>Remove draft</AlertDialogTrigger>
+      <AlertDialogTrigger children="Remove draft" {...triggerButton} />
       <AlertDialogContent {...options}>
         <AlertDialogHeader
           textAlign={textAlign}
@@ -43,8 +52,8 @@ export function AlertDialogExample({
           justify={buttonJustify}
           gap={buttonGap}
         >
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction>Confirm</AlertDialogAction>
+          <AlertDialogCancel children="Cancel" {...secondaryButton} />
+          <AlertDialogAction children="Confirm" {...primaryButton} />
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

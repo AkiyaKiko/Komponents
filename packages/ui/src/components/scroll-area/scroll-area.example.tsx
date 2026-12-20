@@ -1,8 +1,15 @@
 import { ScrollArea } from './scroll-area'
-import type { MotionProps } from '../../lib/motion'
-export function ScrollAreaExample(options: MotionProps = {}) {
+import type { ScrollAreaProps } from './scroll-area'
+export function ScrollAreaExample({
+  height = 192,
+  ...options
+}: ScrollAreaProps & { height?: number } = {}) {
   return (
-    <ScrollArea {...options} aria-label="Versions" style={{ width: 'min(300px, 100%)' }}>
+    <ScrollArea
+      {...options}
+      aria-label="Versions"
+      style={{ maxHeight: height, width: 'min(300px, 100%)' }}
+    >
       {Array.from({ length: 20 }, (_, i) => (
         <div
           key={i}

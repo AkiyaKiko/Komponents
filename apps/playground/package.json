@@ -6,8 +6,8 @@
   "scripts": {
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
-    "dev": "node ../../scripts/komponents.mjs registry && vite",
-    "build": "node ../../scripts/komponents.mjs registry && vite build",
+    "dev": "node ../../scripts/komponents.mjs registry && node scripts/ai.mjs && vite",
+    "build": "node ../../scripts/komponents.mjs registry && node scripts/ai.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {

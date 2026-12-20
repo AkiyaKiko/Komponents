@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn.js'
 const styles = cva('komponents box-border rounded-lg bg-card font-sans text-foreground', {
   variants: {
     variant: {
+      corners: 'k-corners',
       outline: 'border border-solid border-border',
       elevated: 'shadow-md',
       muted: 'bg-muted',

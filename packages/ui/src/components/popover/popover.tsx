@@ -3,22 +3,12 @@ import type { ComponentPropsWithRef as Props } from 'react'
 import { Popover as UI } from 'radix-ui'
 
 import { motionProps, type MotionProps } from '../../lib/motion.js'
+import { buttonPart, type ButtonPartProps } from '../button/button.js'
 import { cn } from '../../lib/cn.js'
 export const Popover = UI.Root
 export type PopoverProps = Props<typeof UI.Root>
-export type PopoverTriggerProps = MotionProps & Props<typeof UI.Trigger>
-export function PopoverTrigger({ className, ...props }: PopoverTriggerProps) {
-  if (props.asChild) return <UI.Trigger {...motionProps(props)} className={className} />
-  return (
-    <UI.Trigger
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type PopoverTriggerProps = ButtonPartProps
+export const PopoverTrigger = buttonPart(UI.Trigger)
 export type PopoverContentProps = MotionProps & Props<typeof UI.Content> & { arrow?: boolean }
 export function PopoverContent({
   arrow = true,

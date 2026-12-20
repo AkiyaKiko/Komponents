@@ -13,3 +13,5 @@ const meta = {
 export default meta
 export const Default: StoryObj<typeof meta> = {}
 export const Animated: StoryObj<typeof meta> = { args: { motion: 'slide-up', exitMotion: 'fade' } }
+
+export const Mixed: StoryObj<typeof meta> = { args: { indeterminate: true } }

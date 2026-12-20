@@ -1,12 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { ButtonGroup } from './button-group'
 import { ButtonGroupExample } from './button-group.example'
 const meta = {
   title: 'Actions/ButtonGroup',
-  component: ButtonGroup,
+  component: ButtonGroupExample,
+  args: { initialView: 'list', disabled: false, vertical: false },
+  argTypes: { initialView: { control: 'select', options: ['list', 'grid'] } },
   parameters: {
     docs: { description: { component: 'Groups related actions in a compact toolbar.' } },
   },
-} satisfies Meta<typeof ButtonGroup>
+} satisfies Meta<typeof ButtonGroupExample>
 export default meta
-export const Default: StoryObj = { render: () => <ButtonGroupExample /> }
+export const Default: StoryObj<typeof meta> = {}

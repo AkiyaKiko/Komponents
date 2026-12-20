@@ -109,6 +109,10 @@ export function Topbar({ openMenu }: { openMenu: () => void }) {
             Use <code>className="dark"</code> on your page for dark mode. Examples with icons also
             use <code>lucide-react</code>.
           </p>
+          <p>
+            AI reference · <a href="./llms.txt">Component guide</a> ·{' '}
+            <a href="./ai/index.json">JSON index</a> · <a href="./ai/design.md">Design tokens</a>
+          </p>
         </article>
       </dialog>
     </header>

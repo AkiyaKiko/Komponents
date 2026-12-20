@@ -11,3 +11,12 @@ export const Default: StoryObj<typeof meta> = {
   args: { defaultValue: [40], max: 100, showValue: true },
   render: (args) => <SliderExample {...args} />,
 }
+
+export const Range: StoryObj<typeof meta> = {
+  args: { min: 0, max: 100, defaultValue: [25, 75], labels: ['From', 'To'] },
+  render: (args) => <SliderExample {...args} />,
+}
+export const Vertical: StoryObj<typeof meta> = {
+  args: { orientation: 'vertical', defaultValue: [55] },
+  render: (args) => <SliderExample {...args} />,
+}

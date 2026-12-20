@@ -31,3 +31,6 @@ coverage
 *.sw?
 
 /apps/playground/public/r/
+
+/apps/playground/public/ai/
+/apps/playground/public/llms*.txt

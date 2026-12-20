@@ -7,24 +7,38 @@ import {
   type NotificationProviderProps,
 } from './notification'
 
-export function NotificationExample(options: Omit<NotificationProviderProps, 'children'>) {
+type MessageOptions = {
+  variant?: 'mixed' | 'info' | 'success' | 'warning' | 'error'
+  title?: string
+  description?: string
+}
+export function NotificationExample({
+  variant,
+  title,
+  description,
+  ...options
+}: Omit<NotificationProviderProps, 'children'> & MessageOptions) {
   return (
     <NotificationProvider {...options}>
-      <Actions />
+      <Actions variant={variant} title={title} description={description} />
     </NotificationProvider>
   )
 }
 
-function Actions() {
+function Actions({
+  variant = 'mixed',
+  title = 'Export',
+  description = 'Your design tokens are ready to download.',
+}: MessageOptions) {
   const { notify, visible, pending, clear } = useNotifications()
   const count = useRef(0)
   function send(amount: number) {
     for (let i = 0; i < amount; i++) {
       const n = ++count.current
       notify({
-        title: 'Export #' + n,
-        description: 'Your design tokens are ready to download.',
-        variant: n % 2 ? 'success' : 'info',
+        title: title + ' #' + n,
+        description,
+        variant: variant === 'mixed' ? (n % 2 ? 'success' : 'info') : variant,
       })
     }
   }

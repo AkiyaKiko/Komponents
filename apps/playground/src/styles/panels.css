@@ -225,6 +225,7 @@
   padding-left: 36px;
 }
 .field .segments button {
+  padding-inline: 3px;
   height: 32px;
 }
 .switch-row {
@@ -312,16 +313,6 @@
     grid-template-areas: 'preview' 'props' 'code';
     grid-template-rows: auto;
   }
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 22px;
-  }
-  .field + .switch-row {
-    margin: 0;
-    border: none;
-    padding-top: 0;
-  }
   .canvas {
     height: 270px;
   }
@@ -330,13 +321,6 @@
   .panels {
     grid-template-columns: minmax(0, 1fr) 250px;
     grid-template-areas: 'preview props' 'code props';
-  }
-  .fields {
-    display: flex;
-  }
-  .field + .switch-row {
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
   }
 }
 @media (max-width: 590px) {
@@ -522,4 +506,116 @@ aside nav a {
 .panels[data-example='table'] .sample {
   padding: 16px;
   min-width: 0;
+}
+
+.panels[data-example='field'] .sample > * {
+  max-width: 320px;
+}
+
+.panels[data-example='textarea'] .sample > * {
+  max-width: 520px;
+}
+.panels[data-example='textarea'] .canvas:has(.k-rich) {
+  min-height: 310px;
+}
+
+.range-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 78px;
+  align-items: center;
+  gap: 12px;
+}
+.range-field > .komponents {
+  cursor: pointer;
+}
+.range-field input[type='number'] {
+  padding-inline: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 971px), (min-width: 751px) and (max-width: 820px) {
+  .control-column {
+    position: sticky;
+    top: calc(var(--toolbar) + var(--gap));
+    max-height: calc(100dvh - var(--toolbar) - 2 * var(--gap));
+    overflow-y: auto;
+    scroll-padding-block: 64px 12px;
+    margin: -3px -9px -3px -3px;
+    padding: 3px 9px 3px 3px;
+  }
+  .control-column > .panel {
+    flex-shrink: 0;
+  }
+  .control-column > .props-panel {
+    overflow: clip;
+  }
+  .control-column > .props-panel > .panel-head {
+    position: sticky;
+    top: -3px;
+    z-index: 1;
+  }
+}
+
+.workbench {
+  container: workbench / inline-size;
+}
+.control-column > .panel {
+  container: settings / inline-size;
+}
+
+/* Keep enough space for the preview and two usable sets of controls. */
+@container workbench (min-width: 1020px) {
+  .panels {
+    grid-template-columns: minmax(0, 1fr) clamp(510px, 45%, 594px);
+  }
+}
+.property-groups,
+.property-group {
+  display: grid;
+  gap: inherit;
+  align-items: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.property-group h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.property-groups,
+.action-picker {
+  grid-column: 1/-1;
+}
+.property-groups {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.action-picker button {
+  height: 32px;
+}
+.field,
+.switch-row {
+  min-width: 0;
+}
+
+@container settings (min-width: 480px) {
+  .fields,
+  .property-groups {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+  .fields > :only-child,
+  .fields > :first-child:has(+ .property-groups) {
+    grid-column: 1/-1;
+  }
+  .field + .switch-row {
+    margin: 0;
+    border: 0;
+    padding-top: 0;
+  }
+  .fields > :is(small, .text-btn) {
+    align-self: center;
+  }
 }

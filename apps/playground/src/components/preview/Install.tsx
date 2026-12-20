@@ -5,8 +5,7 @@ import { CodePanel } from './CodePanel'
 
 export function Install({ entry, inline = false }: { entry: Entry; inline?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [helper, setHelper] = useState('')
-  const [source, setSource] = useState('')
+  const [files, setFiles] = useState<{ path: string; content: string }[]>([])
   const [error, setError] = useState(false)
   const registryUrl = (id: string) => new URL('r/' + id + '.json', document.baseURI).href
   const url = registryUrl(entry.id)
@@ -20,14 +19,13 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
   const command = 'pnpm dlx shadcn@latest add ' + [...ids].map(registryUrl).join(' ')
   const show = async () => {
     dialog.current?.showModal()
-    if (source) return
+    if (files.length) return
     setError(false)
     try {
       const response = await fetch(url)
       if (!response.ok) throw Error()
       const item = await response.json()
-      setSource(item.files[0].content)
-      setHelper(item.files[1]?.content)
+      setFiles(item.files)
     } catch {
       setError(true)
     }
@@ -69,11 +67,15 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
           Run this command from your shadcn project while the registry is online. Edit the installed
           file in your UI folder. The source below uses the shared cn helper and theme colors.
         </p>
-        {source ? (
-          <>
-            <CodePanel title={entry.id + '.tsx'} code={source} />
-            {helper && <CodePanel title="komponents-motion.ts" code={helper} />}
-          </>
+        {files.length ? (
+          files.map((file) => (
+            <CodePanel
+              key={file.path}
+              title={file.path.replace(/^ui\//, '')}
+              code={file.content}
+              language={file.path.endsWith('.tsx') ? 'TSX' : 'TS'}
+            />
+          ))
         ) : (
           <p role="status">
             {error ? 'Source unavailable. Rebuild the registry and try again.' : 'Loading source…'}

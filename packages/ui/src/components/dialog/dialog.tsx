@@ -10,22 +10,12 @@ import {
   type DialogPosition,
   type MotionProps,
 } from '../../lib/motion.js'
+import { buttonPart, type ButtonPartProps } from '../button/button.js'
 import { cn } from '../../lib/cn.js'
 export const Dialog = UI.Root
 export type DialogProps = Props<typeof UI.Root>
-export type DialogTriggerProps = MotionProps & Props<typeof UI.Trigger>
-export function DialogTrigger({ className, ...props }: DialogTriggerProps) {
-  if (props.asChild) return <UI.Trigger {...motionProps(props)} className={className} />
-  return (
-    <UI.Trigger
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type DialogTriggerProps = ButtonPartProps
+export const DialogTrigger = buttonPart(UI.Trigger)
 export type DialogTitleProps = MotionProps & Props<typeof UI.Title>
 export function DialogTitle({ className, ...props }: DialogTitleProps) {
   return (
@@ -44,19 +34,8 @@ export function DialogDescription({ className, ...props }: DialogDescriptionProp
     />
   )
 }
-export type DialogCloseProps = MotionProps & Props<typeof UI.Close>
-export function DialogClose({ className, ...props }: DialogCloseProps) {
-  if (props.asChild) return <UI.Close {...motionProps(props)} className={className} />
-  return (
-    <UI.Close
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type DialogCloseProps = ButtonPartProps
+export const DialogClose = buttonPart(UI.Close)
 export type DialogContentProps = MotionProps &
   Props<typeof UI.Content> & { position?: DialogPosition }
 export function DialogContent({ position = 'center', className, ...props }: DialogContentProps) {

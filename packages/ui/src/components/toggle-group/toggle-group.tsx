@@ -54,7 +54,7 @@ export function ToggleGroup({ className, allowEmpty, ...props }: ToggleGroupProp
   }, [selected, props.type, props.motion, props.motionDuration])
   const shared = {
     className: cn(
-      'komponents k-toggle-group relative inline-flex gap-1 rounded-md bg-muted p-1',
+      'komponents k-toggle-group data-[orientation=vertical]:flex-col relative inline-flex gap-1 rounded-md bg-muted p-1',
       className,
     ),
     ref: (node: HTMLDivElement | null) => {

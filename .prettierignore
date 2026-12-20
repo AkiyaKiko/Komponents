@@ -5,3 +5,6 @@ playwright-report/
 test-results/
 .vite-starter.local/
 pnpm-lock.yaml
+
+apps/playground/public/ai/
+apps/playground/public/llms*.txt

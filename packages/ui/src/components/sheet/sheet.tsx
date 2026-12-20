@@ -3,22 +3,12 @@ import type { ComponentPropsWithRef as Props } from 'react'
 import { Dialog as UI } from 'radix-ui'
 
 import { motionProps, layoutClasses, type LayoutProps, type MotionProps } from '../../lib/motion.js'
+import { buttonPart, type ButtonPartProps } from '../button/button.js'
 import { cn } from '../../lib/cn.js'
 export const Sheet = UI.Root
 export type SheetProps = Props<typeof UI.Root>
-export type SheetTriggerProps = MotionProps & Props<typeof UI.Trigger>
-export function SheetTrigger({ className, ...props }: SheetTriggerProps) {
-  if (props.asChild) return <UI.Trigger {...motionProps(props)} className={className} />
-  return (
-    <UI.Trigger
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type SheetTriggerProps = ButtonPartProps
+export const SheetTrigger = buttonPart(UI.Trigger)
 export type SheetTitleProps = MotionProps & Props<typeof UI.Title>
 export function SheetTitle({ className, ...props }: SheetTitleProps) {
   return (
@@ -37,19 +27,8 @@ export function SheetDescription({ className, ...props }: SheetDescriptionProps)
     />
   )
 }
-export type SheetCloseProps = MotionProps & Props<typeof UI.Close>
-export function SheetClose({ className, ...props }: SheetCloseProps) {
-  if (props.asChild) return <UI.Close {...motionProps(props)} className={className} />
-  return (
-    <UI.Close
-      {...motionProps(props)}
-      className={cn(
-        'komponents box-border rounded-md bg-card border border-solid border-field-border text-foreground focus-visible:outline-2 focus-visible:outline-ring focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed h-10 px-4 inline-flex items-center justify-center gap-2 text-sm font-medium cursor-pointer hover:bg-muted',
-        className,
-      )}
-    />
-  )
-}
+export type SheetCloseProps = ButtonPartProps
+export const SheetClose = buttonPart(UI.Close)
 export type SheetContentProps = MotionProps &
   Props<typeof UI.Content> & { side?: 'top' | 'right' | 'bottom' | 'left' }
 export function SheetContent({ side = 'right', className, ...props }: SheetContentProps) {

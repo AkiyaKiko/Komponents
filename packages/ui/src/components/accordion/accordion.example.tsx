@@ -1,8 +1,19 @@
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './accordion'
 import type { MotionProps } from '../../lib/motion'
-export function AccordionExample(options: MotionProps = {}) {
+export function AccordionExample({
+  multiple = false,
+  collapsible = true,
+  defaultPanel = 'one',
+  ...options
+}: MotionProps & { multiple?: boolean; collapsible?: boolean; defaultPanel?: string } = {}) {
   return (
-    <Accordion {...options} type="single" collapsible defaultValue="one" style={{ width: 260 }}>
+    <Accordion
+      {...options}
+      {...(multiple
+        ? { type: 'multiple' as const, defaultValue: [defaultPanel] }
+        : { type: 'single' as const, collapsible, defaultValue: defaultPanel })}
+      style={{ width: 260 }}
+    >
       <AccordionItem value="one">
         <AccordionTrigger>What is included?</AccordionTrigger>
         <AccordionContent>Editable React source files.</AccordionContent>

@@ -1,3 +1,4 @@
+import type { ButtonProps } from '../button/button'
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -6,10 +7,13 @@ import {
   DropdownMenuSeparator,
 } from './dropdown-menu'
 import type { DropdownMenuContentProps } from './dropdown-menu'
-export function DropdownMenuExample(options: DropdownMenuContentProps = {}) {
+export function DropdownMenuExample({
+  triggerButton,
+  ...options
+}: { triggerButton?: ButtonProps } & DropdownMenuContentProps = {}) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger>Actions</DropdownMenuTrigger>
+      <DropdownMenuTrigger children="Actions" {...triggerButton} />
       <DropdownMenuContent {...options}>
         <DropdownMenuItem asChild>
           <a href="#button">Button</a>

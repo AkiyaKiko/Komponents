@@ -11,7 +11,7 @@ const meta = {
       },
     },
   },
-  args: { allowEmpty: false },
+  args: { allowEmpty: false, multiple: false },
   argTypes: {},
 } satisfies Meta<typeof ToggleGroupExample>
 export default meta

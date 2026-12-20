@@ -58,3 +58,11 @@ export const StackedActions: Story = {
     buttonGap: 'md',
   },
 }
+
+export const CustomButtons: Story = {
+  args: {
+    triggerButton: { variant: 'corners', hoverEffect: 'lift' },
+    secondaryButton: { variant: 'ghost', size: 'sm' },
+    primaryButton: { variant: 'soft', clickEffect: 'ripple' },
+  },
+}

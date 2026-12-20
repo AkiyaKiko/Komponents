@@ -26,3 +26,24 @@ test('source install is selective, repeatable and preserves local edits', async 
   expect(readFileSync(file('button.tsx'), 'utf8')).toBe('// edited')
   expect(add('../invalid').status).not.toBe(0)
 })
+
+test('field includes its input and editor packages stay scoped to textarea', async () => {
+  const target = test.info().outputDir
+  writeFileSync(test.info().outputPath('package.json'), '{}')
+  const add = (id: string) =>
+    spawnSync(process.execPath, ['scripts/komponents.mjs', 'add', id, '--cwd', target], {
+      encoding: 'utf8',
+    })
+  const field = add('field')
+  expect(field.status).toBe(0)
+  expect(field.stdout).not.toContain('tiptap')
+  expect(existsSync(join(target, 'src/components/ui/input.tsx'))).toBe(true)
+  const dialog = add('dialog')
+  expect(dialog.status).toBe(0)
+  expect(dialog.stdout).toContain('class-variance-authority')
+  expect(existsSync(join(target, 'src/components/ui/button.tsx'))).toBe(true)
+  const editor = add('textarea')
+  expect(editor.status).toBe(0)
+  for (const pkg of ['core', 'pm', 'starter-kit'])
+    expect(editor.stdout).toContain('@tiptap/' + pkg + '@')
+})

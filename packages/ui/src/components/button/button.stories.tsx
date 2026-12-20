@@ -12,11 +12,24 @@ const meta = {
     size: 'md',
     disabled: false,
     loading: false,
+    hoverEffect: 'lift',
+    clickEffect: 'ripple',
   },
   argTypes: {
+    hoverEffect: { control: 'select', options: ['none', 'lift', 'grow', 'glow', 'shine'] },
+    clickEffect: { control: 'select', options: ['none', 'press', 'bounce', 'ripple'] },
     variant: {
       control: 'select',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
+      options: [
+        'primary',
+        'secondary',
+        'outline',
+        'ghost',
+        'destructive',
+        'link',
+        'corners',
+        'soft',
+      ],
     },
     size: { control: 'select', options: ['sm', 'md', 'lg', 'icon'] },
   },
@@ -29,13 +42,22 @@ export const Default: Story = {}
 export const Variants: Story = {
   render: (args) => (
     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
-      {(['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const).map(
-        (variant) => (
-          <Button {...args} key={variant} variant={variant}>
-            {variant}
-          </Button>
-        ),
-      )}
+      {(
+        [
+          'primary',
+          'secondary',
+          'outline',
+          'ghost',
+          'destructive',
+          'link',
+          'corners',
+          'soft',
+        ] as const
+      ).map((variant) => (
+        <Button {...args} key={variant} variant={variant}>
+          {variant}
+        </Button>
+      ))}
     </div>
   ),
 }
@@ -61,3 +83,8 @@ export const WithIcon: Story = {
     </Button>
   ),
 }
+
+export const Corners: Story = {
+  args: { variant: 'corners', clickEffect: 'bounce', hoverEffect: 'glow' },
+}
+export const Soft: Story = { args: { variant: 'soft', clickEffect: 'press', hoverEffect: 'grow' } }

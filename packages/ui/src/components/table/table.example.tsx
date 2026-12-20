@@ -16,5 +16,5 @@ const projects = {
   ],
 }
 export function TableExample(options: DataTableProps = {}) {
-  return <DataTable label="Projects" defaultData={projects} {...options} />
+  return <DataTable defaultData={projects} {...options} />
 }

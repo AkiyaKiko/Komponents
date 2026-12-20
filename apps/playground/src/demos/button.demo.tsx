@@ -1,7 +1,15 @@
-import { Button } from '@komponents/ui'
+import { Button, motionPresets, type ButtonProps, type MotionProps } from '@komponents/ui'
 import { ArrowRight, Download, Heart, Mail, MousePointerClick, Plus } from 'lucide-react'
-import { defineDemo } from '../registry/types'
-import { attributes, child, disabledControl, sizeControl, snippet } from './common'
+import { defineDemo, type Entry, type Props } from '../registry/types'
+import {
+  buttonEffectsControls,
+  buttonEffectsDefaults,
+  attributes,
+  child,
+  disabledControl,
+  sizeControl,
+  snippet,
+} from './common'
 
 export const icons = { Plus, ArrowRight, Download, Heart, Mail }
 
@@ -10,16 +18,26 @@ export const button = defineDemo({
   title: 'Button',
   category: 'Actions',
   icon: MousePointerClick,
-  description: 'Triggers an action when clicked or pressed.',
+  description: 'Hover and click to try the effects. Choose Corners for an open frame.',
   controls: {
     label: { type: 'text', label: 'Label', description: 'Text passed as the button’s children.' },
     variant: {
       type: 'select',
       label: 'Variant',
-      options: ['primary', 'secondary', 'outline', 'ghost', 'destructive', 'link'],
+      options: [
+        'primary',
+        'secondary',
+        'outline',
+        'ghost',
+        'destructive',
+        'link',
+        'corners',
+        'soft',
+      ],
       description: 'Sets the visual emphasis of the action.',
     },
-    size: sizeControl,
+    size: { ...sizeControl, options: ['sm', 'md', 'lg', 'icon'] },
+    ...buttonEffectsControls,
     icon: {
       type: 'select',
       label: 'Icon',
@@ -38,32 +56,176 @@ export const button = defineDemo({
     variant: 'primary',
     size: 'md',
     icon: 'Plus',
+    ...buttonEffectsDefaults,
     disabled: false,
     loading: false,
   },
-  preview: ({ label, icon, ...props }, options) => {
-    const Icon = icon === 'None' || props.loading ? null : icons[icon]
-    return (
-      <Button {...props} {...options} aria-label={label.trim() ? undefined : 'Action'}>
-        {Icon && <Icon size={18} aria-hidden />}
-        {label}
-      </Button>
-    )
-  },
-  code: ({ label, icon, ...props }) => {
-    const name = icon === 'None' || props.loading ? undefined : icon
-    const fallback = label.trim() ? '' : ' aria-label="Action"'
-    return snippet(
-      'Button',
-      '<Button' +
-        attributes(props) +
-        fallback +
-        '>\n' +
-        (name ? '  <' + name + ' size={18} aria-hidden />\n' : '') +
-        '  ' +
-        child(label) +
-        '\n</Button>',
-      name,
-    )
+  preview: (props, options) => <Button {...buttonProps(props)} {...options} />,
+  code: (props) => {
+    const { jsx, name } = buttonSource(props, 'Button')
+    return snippet('Button', jsx, name)
   },
 })
+
+function buttonProps({ label: raw, icon, ...props }: Props) {
+  const label = String(raw)
+  const Icon = props.loading
+    ? null
+    : icon === 'None'
+      ? props.size === 'icon'
+        ? Plus
+        : null
+      : icons[icon as keyof typeof icons]
+  return {
+    ...props,
+    'aria-label':
+      props.size === 'icon' ? label.trim() || 'Action' : label.trim() ? undefined : 'Action',
+    children: (
+      <>
+        {Icon && <Icon size={18} aria-hidden />}
+        {props.size !== 'icon' && label}
+      </>
+    ),
+  }
+}
+function buttonSource({ label: raw, icon, ...props }: Props, tag: string) {
+  const label = String(raw)
+  const name = props.loading
+    ? undefined
+    : icon === 'None'
+      ? props.size === 'icon'
+        ? 'Plus'
+        : undefined
+      : String(icon)
+  const fallback =
+    props.size === 'icon'
+      ? attributes({ 'aria-label': label.trim() || 'Action' })
+      : label.trim()
+        ? ''
+        : ' aria-label="Action"'
+  return {
+    name,
+    jsx:
+      '<' +
+      tag +
+      attributes(props) +
+      fallback +
+      '>\n' +
+      (name ? '  <' + name + ' size={18} aria-hidden />\n' : '') +
+      '  ' +
+      (props.size === 'icon' ? '' : child(label)) +
+      '\n</' +
+      tag +
+      '>',
+  }
+}
+
+type Slot = 'trigger' | 'primary' | 'secondary'
+type Actions = Partial<Record<Slot, string>>
+const actionControls: Entry['controls'] = {
+  ...button.controls,
+  motion: {
+    type: 'select',
+    label: 'Enter motion',
+    options: ['none', ...motionPresets],
+    description: 'Animate this button when it mounts.',
+  },
+  exitMotion: {
+    type: 'select',
+    label: 'Exit motion',
+    options: motionPresets,
+    description: 'Animate the action on exit.',
+  },
+  motionDuration: {
+    type: 'number',
+    label: 'Duration (ms)',
+    min: 0,
+    max: 5000,
+    description: 'Button animation duration.',
+  },
+}
+
+// Keep the same controls, icon logic and accessible names in standalone and composed examples.
+type ButtonDemo = Omit<Entry, 'preview'> & {
+  preview: (
+    props: Props,
+    options: MotionProps,
+    parts: Partial<Record<`${Slot}Button`, ButtonProps>>,
+  ) => React.ReactNode
+}
+export function withButtons(entry: ButtonDemo, actions: Actions): Entry {
+  const controls = { ...entry.controls }
+  const defaults = { ...entry.defaults }
+  const slots = Object.keys(actions) as Slot[]
+  for (const slot of slots) {
+    const variant =
+      slot === 'primary' ? (entry.id === 'alert-dialog' ? 'destructive' : 'primary') : 'outline'
+    const initial: Props = {
+      ...button.defaults,
+      variant,
+      label: actions[slot]!,
+      icon: 'None',
+      motion: 'none',
+      exitMotion: 'fade',
+      motionDuration: 320,
+    }
+    for (const [key, control] of Object.entries(actionControls)) {
+      const id = slot + '.' + key
+      controls[id] = {
+        ...control,
+        label: slot[0]!.toUpperCase() + slot.slice(1) + ' ' + control.label.toLowerCase(),
+      }
+      defaults[id] = initial[key]!
+    }
+  }
+  function split(values: Props) {
+    const base = { ...values }
+    const buttons: Record<string, Props> = {}
+    for (const slot of slots) {
+      const props: Props = {}
+      for (const key of Object.keys(actionControls)) {
+        const id = slot + '.' + key
+        props[key] = base[id]!
+        delete base[id]
+      }
+      if (props.motion === 'none') {
+        delete props.motion
+        delete props.exitMotion
+        delete props.motionDuration
+      }
+      buttons[slot + 'Button'] = props
+    }
+    return { base, buttons }
+  }
+  return {
+    ...entry,
+    controls,
+    defaults,
+    buttonSlots: slots,
+    preview(values, options) {
+      const { base, buttons } = split(values)
+      const parts = Object.fromEntries(
+        Object.entries(buttons).map(([slot, props]) => [slot, buttonProps(props)]),
+      )
+      return entry.preview(base, options, parts)
+    },
+    code(values) {
+      const { base, buttons } = split(values)
+      const imports = new Set<string>()
+      const source = entry
+        .code(base)
+        .replace(
+          /^( *)<(\w+)\s+[^<>]*?\{\.\.\.(\w+Button)\}\s*\/>/gm,
+          (_match, indent, tag, slot) => {
+            const { jsx, name } = buttonSource(buttons[slot]!, tag)
+            if (name) imports.add(name)
+            return indent + jsx.replaceAll('\n', '\n' + indent)
+          },
+        )
+      return (
+        (imports.size ? 'import { ' + [...imports].join(', ') + ' } from "lucide-react"\n' : '') +
+        source
+      )
+    },
+  }
+}

@@ -1,6 +1,12 @@
-import type { ComponentPropsWithRef } from 'react'
+'use client'
+import type { ComponentPropsWithRef, ComponentType } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { motionProps, type MotionProps } from '../../lib/motion.js'
+import {
+  motionProps,
+  buttonEffects,
+  type ButtonEffects,
+  type MotionProps,
+} from '../../lib/motion.js'
 import { cn } from '../../lib/cn.js'
 
 const styles = cva(
@@ -8,6 +14,8 @@ const styles = cva(
   {
     variants: {
       variant: {
+        corners: 'k-corners bg-transparent text-accent-foreground enabled:hover:bg-accent',
+        soft: 'bg-accent text-accent-foreground enabled:hover:bg-secondary-hover',
         primary: 'bg-primary text-primary-foreground shadow-sm enabled:hover:bg-primary-hover',
         secondary: 'bg-secondary text-secondary-foreground enabled:hover:bg-secondary-hover',
         outline: 'border-field-border bg-card text-foreground shadow-sm enabled:hover:bg-muted',
@@ -27,7 +35,8 @@ const styles = cva(
   },
 )
 
-export type ButtonProps = MotionProps &
+export type ButtonProps = ButtonEffects &
+  MotionProps &
   ComponentPropsWithRef<'button'> &
   VariantProps<typeof styles> & {
     /** Locks the button while preserving its accessible name. */
@@ -42,15 +51,25 @@ export function Button({
   loading = false,
   type = 'button',
   children,
+  hoverEffect,
+  clickEffect,
+  onClick,
   ...props
 }: ButtonProps) {
   return (
     <button
       {...motionProps(props)}
+      {...buttonEffects({
+        hoverEffect,
+        clickEffect,
+        onClick,
+        motion: props.motion,
+        motionDuration: props.motionDuration,
+      })}
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || props['aria-busy']}
-      className={cn(styles({ variant, size }), className)}
+      className={cn(styles({ variant, size }), clickEffect === 'ripple' && 'relative', className)}
     >
       {loading && (
         <svg
@@ -73,6 +92,27 @@ export function Button({
         </svg>
       )}
       {loading && size === 'icon' ? null : children}
+      {clickEffect === 'ripple' && props.motion !== false && <span aria-hidden data-k-wave="" />}
     </button>
   )
+}
+
+type PrimitiveProps = ComponentPropsWithRef<'button'> & { asChild?: boolean }
+export type ButtonPartProps =
+  (ButtonProps & { asChild?: false }) | (PrimitiveProps & MotionProps & { asChild: true })
+
+/** Keep the primitive's keyboard, focus and dismissal behavior on the same DOM button. */
+export function buttonPart(
+  Primitive: ComponentType<PrimitiveProps>,
+  variant: ButtonProps['variant'] = 'outline',
+) {
+  return function ButtonPart(props: ButtonPartProps) {
+    const { asChild, ...button } = props
+    if (asChild) return <Primitive asChild {...motionProps(button)} />
+    return (
+      <Primitive asChild {...(props.loading || props.disabled ? { disabled: true } : {})}>
+        <Button variant={variant} {...button} />
+      </Primitive>
+    )
+  }
 }

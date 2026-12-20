@@ -11,7 +11,8 @@
 <p align="center">
   <a href="https://akiyakiko.github.io/Komponents/">Playground</a> ·
   <a href="https://akiyakiko.github.io/Komponents/storybook/">Storybook</a> ·
-  <a href="https://akiyakiko.github.io/Komponents/r/index.json">Registry</a>
+  <a href="https://akiyakiko.github.io/Komponents/r/index.json">Registry</a> ·
+  <a href="https://akiyakiko.github.io/Komponents/llms.txt">AI docs</a>
 </p>
 
 Komponents is the React component library I build, use, and maintain for my own projects. I keep the defaults I reach for most often, so I can start building right away. Feel free to borrow what works for you :)
@@ -30,6 +31,31 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 ```
 
 For other components, open the [Playground](https://akiyakiko.github.io/Komponents/), choose **Install**, and copy the command. Browse [Storybook](https://akiyakiko.github.io/Komponents/storybook/) for more examples.
+
+## Design foundations
+
+- **Keep the content in focus.** Start with cool neutrals. Reserve soft indigo for the main action, focus and immediate feedback. Use a tint, open corners or whitespace for quieter actions so nested surfaces need fewer outlines.
+- **Compose familiar controls.** A dialog action uses the same Button variants and interactions as a standalone button. Configure layout, emphasis and motion independently. Keep keyboard focus visible and respect reduced motion when enabling animation.
+- **Keep a steady rhythm.** The package uses Inter with system sans fallbacks, a 4px spacing unit, 13 / 15 / 16px type, 6 / 9 / 14px radii and a 150ms base transition. Pixel equivalents assume a 16px root.
+
+| Token                | Light     | Dark      | Use                        |
+| -------------------- | --------- | --------- | -------------------------- |
+| `background`         | `#ffffff` | `#191a20` | Canvas                     |
+| `card`               | `#ffffff` | `#212229` | Raised surface             |
+| `foreground`         | `#22232a` | `#f0f0f6` | Body text                  |
+| `muted`              | `#f6f6f9` | `#282930` | Quiet surface              |
+| `border`             | `#e3e4e9` | `#383942` | Dividers                   |
+| `primary`            | `#5d61b5` | `#afb2f8` | Primary action and bubbles |
+| `primary-foreground` | `#ffffff` | `#212344` | Content on primary         |
+| `accent`             | `#eeeffc` | `#323451` | Soft emphasis              |
+| `ring`               | `#7478ce` | `#b8baff` | Keyboard focus             |
+| `destructive`        | `#b44650` | `#f09ba4` | Destructive actions        |
+
+The package uses `--komponents-primary`. Source installed via shadcn uses `--k-primary` and `bg-k-primary`, keeping the host project's type scale, spacing and radii. Tune primary, foreground-on-primary and hover colors together. Check contrast in both light and `.dark` modes.
+
+## AI lookup
+
+Give your assistant [llms.txt](https://akiyakiko.github.io/Komponents/llms.txt) to start. Find an ID in the [component index](https://akiyakiko.github.io/Komponents/ai/index.json), then fetch just its [component page](https://akiyakiko.github.io/Komponents/ai/components/button.md) for the install command, TSX example and type declarations. For theming, see the [design reference](https://akiyakiko.github.io/Komponents/ai/design.md) and [all tokens as JSON](https://akiyakiko.github.io/Komponents/ai/tokens.json). Read [AGENTS.md](./AGENTS.md) before changing this repository.
 
 ## Run locally
 

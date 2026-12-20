@@ -1,6 +1,9 @@
 import { Progress } from './progress'
 import type { ProgressProps } from './progress'
-export function ProgressExample(options: ProgressProps) {
+export function ProgressExample({
+  valueFormat = 'percent',
+  ...options
+}: ProgressProps & { valueFormat?: string }) {
   return (
     <div
       style={{
@@ -10,7 +13,15 @@ export function ProgressExample(options: ProgressProps) {
         paddingTop: 40,
       }}
     >
-      <Progress {...options} aria-label="Upload" />
+      <Progress
+        {...options}
+        formatValue={
+          valueFormat === 'percent'
+            ? undefined
+            : (value, max) => (valueFormat === 'number' ? String(value) : value + ' / ' + max)
+        }
+        aria-label="Upload"
+      />
     </div>
   )
 }

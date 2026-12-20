@@ -57,7 +57,7 @@ export function Slider({
       )}
     >
       <UI.Track className="komponents relative grow h-1.5 rounded-full bg-secondary data-[orientation=vertical]:w-1.5">
-        <UI.Range className="komponents absolute h-full rounded-full bg-primary data-[orientation=vertical]:w-full" />
+        <UI.Range className="komponents absolute data-[orientation=horizontal]:h-full rounded-full bg-primary data-[orientation=vertical]:w-full" />
       </UI.Track>
       {(value ?? local).map((current, index) => (
         <UI.Thumb
@@ -68,7 +68,7 @@ export function Slider({
           {showValue && dragging && (
             <span
               aria-hidden
-              className="komponents k-slider-value absolute pointer-events-none whitespace-nowrap rounded-md bg-foreground text-background text-xs font-medium px-2 py-1 shadow-md"
+              className="komponents k-slider-value absolute pointer-events-none whitespace-nowrap rounded-md bg-primary text-primary-foreground text-xs font-medium px-2 py-1 shadow-md"
             >
               {formatValue(current)}
             </span>

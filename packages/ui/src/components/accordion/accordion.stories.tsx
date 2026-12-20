@@ -12,7 +12,14 @@ const meta = {
       },
     },
   },
-  args: { motion: 'fade', exitMotion: 'fade', motionDuration: 360 },
+  args: {
+    multiple: false,
+    collapsible: true,
+    defaultPanel: 'one',
+    motion: 'fade',
+    exitMotion: 'fade',
+    motionDuration: 360,
+  },
   argTypes: motionControls,
 } satisfies Meta<typeof AccordionExample>
 export default meta

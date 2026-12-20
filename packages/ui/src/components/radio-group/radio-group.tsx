@@ -6,7 +6,12 @@ import { motionProps, listProps, type StaggerProps, type MotionProps } from '../
 import { cn } from '../../lib/cn.js'
 export type RadioGroupProps = StaggerProps & MotionProps & Props<typeof UI.Root>
 export function RadioGroup({ className, ...props }: RadioGroupProps) {
-  return <UI.Root {...listProps(props)} className={cn('komponents grid gap-3', className)} />
+  return (
+    <UI.Root
+      {...listProps(props)}
+      className={cn('komponents grid gap-3 data-[orientation=horizontal]:grid-flow-col', className)}
+    />
+  )
 }
 export type RadioGroupItemProps = MotionProps & Props<typeof UI.Item>
 export function RadioGroupItem({ className, ...props }: RadioGroupItemProps) {
