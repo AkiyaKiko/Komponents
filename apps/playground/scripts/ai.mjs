@@ -1,3 +1,6 @@
+import process from 'node:process'
+import { verifyExamples } from './verify-examples.mjs'
+import { inspectProps } from './props.mjs'
 import { log } from 'node:console'
 import { createServer } from 'vite'
 import { readFileSync, writeFileSync, mkdirSync, existsSync, unlinkSync } from 'node:fs'
@@ -26,6 +29,7 @@ async function demos() {
   try {
     const { entries } = await server.ssrLoadModule('/src/registry/component-registry.ts')
     const { usageCode } = await server.ssrLoadModule('/src/registry/usage.ts')
+    if (process.argv.includes('--verify')) verifyExamples(entries, usageCode, app)
     return entries.map((entry) => ({ ...entry, example: usageCode(entry, entry.defaults) }))
   } finally {
     await server.close()
@@ -105,15 +109,18 @@ if (
 )
   throw Error('Playground and registry IDs differ')
 const pages = []
-const components = entries.map(({ id, title, description, category, example }) => {
+const references = {}
+const components = entries.map((entry) => {
+  const { id, title, description, category, example } = entry
   const item = data('r/' + id + '.json')
   const api = read('packages/ui/dist/components/' + id + '/' + id + '.d.ts')
+  references[id] = inspectProps(entry, api)
   const imports = [...example.matchAll(/@\/components\/ui\/([\w-]+)/g)].map((match) => match[1])
   const required = [...new Set([id, ...imports])]
   if (
     !imports.includes(id) ||
     required.some((key) => !ids.includes(key)) ||
-    example.includes('...options')
+    /\{\.\.\.(?:options|primaryButton|secondaryButton|triggerButton)\}/.test(example)
   )
     throw Error('Invalid example for ' + id)
   const url = (key) => base + 'r/' + key + '.json'
@@ -167,6 +174,7 @@ const header = [
   'Choose a component below, read its API and use its example install command in a shadcn project. The registry copies editable source. Preserve local edits when updating shared files. Use the component page for types and the registry JSON for implementation details.',
   '## Reference',
   [
+    '- ' + link('Component properties and Playground controls', 'ai/props.json'),
     '- ' + link('Component index', 'ai/index.json') + ' — search IDs, categories and descriptions',
     '- ' +
       link('Design foundations', 'ai/design.md') +
@@ -196,6 +204,7 @@ for (const { path, page } of pages) write(path, page)
 write('ai/design.md', design)
 write('ai/shared.md', shared)
 json('ai/tokens.json', tokens)
+json('ai/props.json', references)
 json('ai/index.json', {
   schemaVersion: 1,
   base,

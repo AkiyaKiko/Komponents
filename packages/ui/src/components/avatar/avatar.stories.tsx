@@ -8,3 +8,11 @@ const meta = {
 } satisfies Meta<typeof Avatar>
 export default meta
 export const Default: StoryObj = { render: () => <AvatarExample /> }
+
+export const Member: StoryObj<typeof AvatarExample> = {
+  render: (args) => <AvatarExample {...args} />,
+  args: { size: 'sm', showStatus: true, status: 'success', pulse: true },
+}
+export const BrokenImage: StoryObj = {
+  render: () => <AvatarExample src="data:image/png,broken" size="lg" showStatus status="error" />,
+}

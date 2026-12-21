@@ -1,3 +1,10 @@
+import { List as ListIcon, ListTree, FolderOpen } from 'lucide-react'
+import { StatusDotExample } from '../../../../packages/ui/src/components/status-dot/status-dot.example'
+import { ListExample } from '../../../../packages/ui/src/components/list/list.example'
+import { DescriptionListExample } from '../../../../packages/ui/src/components/description-list/description-list.example'
+import { EmptyExample } from '../../../../packages/ui/src/components/empty/empty.example'
+import { FilePickerExample } from '../../../../packages/ui/src/components/file-picker/file-picker.example'
+import { FileUp } from 'lucide-react'
 import { withButtons } from './button.demo'
 import {
   dialogLayoutDefaults,
@@ -97,8 +104,7 @@ function example(id: string) {
   return examples[
     '../../../../packages/ui/src/components/' + id + '/' + id + '.example.tsx'
   ]!.replace(/import type \{ [\w, ]+Props \} from .*\r?\n/g, '')
-    .replace('../button/button', '@/components/ui/button')
-    .replace('../label/label', '@/components/ui/label')
+    .replace(/'\.\.\/([\w-]+)\/\1'/g, "'@/components/ui/$1'")
     .replace(/Example\([^)]*\)/, 'Example()')
     .replace("'./" + id + "'", "'@/components/ui/" + id + "'")
     .trim()
@@ -204,7 +210,203 @@ function usage(id: string, props: Entry['defaults'], locals: string[] = []) {
     source = source.replace('Example()', () => 'Example({ ' + declarations.join(', ') + ' } = {})')
   return source.replace('{...options}', () => fields.join(' ') + ' {...options}')
 }
+const statusOptions = ['neutral', 'success', 'warning', 'error', 'info']
+const dotSize = choice('Size', ['xs', 'sm', 'md', 'lg'])
+const listControls = {
+  variant: choice('Variant', ['plain', 'divided', 'cards']),
+  size: choice('Size', ['sm', 'md']),
+}
 export const extended: Entry[] = [
+  {
+    id: 'status-dot',
+    title: 'StatusDot',
+    category: 'Data display',
+    icon: CircleDot,
+    description:
+      'Show a status beside text or use the label as the accessible name of a standalone dot.',
+    controls: {
+      label: textField('Label'),
+      dotOnly: flag('Dot only'),
+      variant: choice('Variant', statusOptions),
+      size: dotSize,
+      ring: flag('Ring'),
+      pulse: flag('Pulse'),
+    },
+    defaults: {
+      label: 'Available',
+      dotOnly: false,
+      variant: 'success',
+      size: 'sm',
+      ring: false,
+      pulse: false,
+    },
+    preview: (props, options) => <StatusDotExample {...props} {...options} />,
+    code: (props) => usage('status-dot', props, ['dotOnly', 'label']),
+  },
+  {
+    id: 'list',
+    title: 'List',
+    category: 'Data display',
+    icon: ListIcon,
+    description:
+      'List and ListItem display content, links or buttons. A trailing action operates independently.',
+    controls: {
+      ...listControls,
+      gap: choice('Gap', ['none', 'sm', 'md', 'lg']),
+      title: textField('Item title'),
+      description: textField('Item description'),
+      leading: choice('Leading content', ['none', 'avatar', 'status']),
+      trailing: choice('Trailing content', ['none', 'badge', 'button']),
+      interaction: choice('Item interaction', ['display', 'link', 'button']),
+      ordered: flag('Ordered'),
+      selected: flag('Selected'),
+      disabled: flag('Disabled'),
+      truncate: flag('Truncate'),
+      empty: flag('Empty list'),
+    },
+    defaults: {
+      variant: 'cards',
+      size: 'sm',
+      gap: 'sm',
+      title: 'Design system',
+      description: 'Updated today',
+      leading: 'avatar',
+      trailing: 'badge',
+      interaction: 'display',
+      selected: true,
+      disabled: false,
+      truncate: false,
+      empty: false,
+      ordered: false,
+    },
+    preview: (props, options) => <ListExample {...props} {...options} />,
+    code: (props) => usage('list', props, ['title', 'empty', 'leading', 'trailing', 'interaction']),
+  },
+  {
+    id: 'description-list',
+    title: 'DescriptionList',
+    category: 'Data display',
+    icon: ListTree,
+    description:
+      'DescriptionList pairs each DescriptionItem label with a value. Clear the value to try a placeholder.',
+    controls: {
+      ...listControls,
+      layout: choice('Layout', ['horizontal', 'vertical']),
+      columns: numeric('Columns', 1, 4),
+      align: choice('Value alignment', ['left', 'center', 'right']),
+      labelWidth: numeric('Label width (px)', 40, 200),
+      label: textField('Item label'),
+      file: textField('Item value'),
+      truncate: flag('Truncate value'),
+      customPlaceholder: flag('Override placeholder'),
+      itemPlaceholder: textField('Item placeholder'),
+      placeholder: textField('Placeholder'),
+    },
+    defaults: {
+      variant: 'divided',
+      size: 'md',
+      columns: 2,
+      align: 'left',
+      layout: 'horizontal',
+      labelWidth: 96,
+      label: 'Document',
+      file: 'overview.pdf',
+      truncate: false,
+      customPlaceholder: false,
+      itemPlaceholder: 'Not provided',
+      placeholder: '—',
+    },
+    preview: (props, options) => <DescriptionListExample {...props} {...options} />,
+    code: (props) => usage('description-list', props, ['itemPlaceholder', 'customPlaceholder']),
+  },
+  withButtons(
+    {
+      id: 'empty',
+      title: 'Empty',
+      category: 'Feedback',
+      icon: FolderOpen,
+      description:
+        'Explain an empty view with optional media, text and an action. Media takes precedence over the icon.',
+      controls: {
+        title: textField('Title'),
+        description: textField('Description'),
+        size: choice('Size', ['compact', 'default']),
+        layout: choice('Layout', ['vertical', 'horizontal']),
+        align: choice('Align', ['start', 'center', 'end']),
+        caption: textField('Extra content'),
+        showMedia: flag('Show illustration'),
+        showIcon: flag('Show icon'),
+        showAction: flag('Show action'),
+        fill: flag('Fill area'),
+      },
+      defaults: {
+        title: 'No files selected',
+        description: 'Choose a local file to get started.',
+        size: 'default',
+        layout: 'vertical',
+        align: 'center',
+        caption: '',
+        showMedia: false,
+        showIcon: true,
+        showAction: true,
+        fill: false,
+      },
+      preview: (props, options, parts) => <EmptyExample {...parts} {...props} {...options} />,
+      code: (props) => usage('empty', props, ['showIcon', 'showAction', 'showMedia', 'caption']),
+    },
+    { primary: 'Choose file' },
+  ),
+  {
+    id: 'file-picker',
+    title: 'FilePicker',
+    category: 'Forms',
+    icon: FileUp,
+    description:
+      'Select files locally without uploading. Accept takes comma-separated extensions or MIME types. Multiple selections append by default.',
+    controls: {
+      label: textField('Trigger label'),
+      variant: choice('Variant', ['button', 'dropzone']),
+      accept: textField('Accept'),
+      controlled: flag('Controlled selection'),
+      seed: flag('Start with a sample file'),
+      rejectEmpty: flag('Reject empty files'),
+      captureMode: choice('Mobile capture', ['off', 'auto', 'user', 'environment']),
+      triggerClassName: textField('Trigger class'),
+      multiple: flag('Multiple'),
+      mode: choice('Selection', ['append', 'replace']),
+      maxFiles: numeric('File limit', 1),
+      maxSize: numeric('Bytes per file', 1),
+      showFileList: flag('Show files'),
+      disabled: flag('Disabled'),
+      loading: flag('Loading'),
+    },
+    defaults: {
+      label: 'Choose files',
+      controlled: false,
+      seed: false,
+      rejectEmpty: false,
+      captureMode: 'off',
+      triggerClassName: '',
+      variant: 'dropzone',
+      accept: '',
+      multiple: true,
+      mode: 'append',
+      maxFiles: 4,
+      maxSize: 10485760,
+      showFileList: true,
+      disabled: false,
+      loading: false,
+    },
+    preview: (props, options) => (
+      <FilePickerExample
+        key={[props.multiple, props.controlled, props.seed].join()}
+        {...props}
+        {...options}
+      />
+    ),
+    code: (props) =>
+      usage('file-picker', props, ['controlled', 'seed', 'rejectEmpty', 'captureMode']),
+  },
   {
     id: 'textarea',
     title: 'Textarea',
@@ -213,6 +415,7 @@ export const extended: Entry[] = [
     description:
       'Enable rich text and select words for quick formatting, or type **bold** and press Space.',
     controls: {
+      showOutput: flag('Show serialized value'),
       richText: flag('Rich text'),
       showToolbar: flag('Formatting toolbar'),
       floatingToolbar: flag('Floating toolbar'),
@@ -224,6 +427,7 @@ export const extended: Entry[] = [
       'aria-invalid': flag('Invalid'),
     },
     defaults: {
+      showOutput: false,
       richText: false,
       showToolbar: true,
       floatingToolbar: true,
@@ -241,6 +445,7 @@ export const extended: Entry[] = [
         props.richText
           ? { ...props, showToolbar: showToolbar!, floatingToolbar: floatingToolbar! }
           : props,
+        ['showOutput'],
       ),
   },
   {
@@ -256,11 +461,7 @@ export const extended: Entry[] = [
     },
     defaults: { caption: 'Remember me', defaultChecked: false, disabled: false },
     preview: (props, options) => (
-      <LabelExample
-        key={String(props.defaultChecked) + '-' + props.indeterminate}
-        {...props}
-        {...options}
-      />
+      <LabelExample key={String(props.defaultChecked)} {...props} {...options} />
     ),
     code: (props) => usage('label', props),
   },
@@ -269,7 +470,7 @@ export const extended: Entry[] = [
     title: 'Select',
     category: 'Forms',
     icon: ListFilter,
-    description: 'Choose a language with a themed native form control.',
+    description: 'Choose one option using the browser’s native select with themed styling.',
     controls: {
       defaultValue: choice('Default selection', ['English', '中文', '日本語']),
       disabled: flag('Disabled'),
@@ -389,7 +590,8 @@ export const extended: Entry[] = [
     title: 'ButtonGroup',
     category: 'Actions',
     icon: Group,
-    description: 'Groups related actions in a compact toolbar.',
+    description:
+      'Group related controls visually. This example uses radio buttons for a single choice.',
     controls: {
       initialView: choice('Default view', ['list', 'grid']),
       vertical: flag('Vertical'),
@@ -406,15 +608,43 @@ export const extended: Entry[] = [
     title: 'ScrollArea',
     category: 'Layout',
     icon: ScrollText,
-    description: 'Keeps a long list within a bounded area.',
+    description:
+      'Constrain scrolling to one or both axes. Try a fixed height, a maximum or the content’s natural height.',
     controls: {
+      variant: choice('Variant', ['outline', 'plain', 'filled']),
+      padding: choice('Padding', ['none', 'sm', 'md', 'lg']),
+      orientation: choice('Orientation', ['vertical', 'horizontal', 'both']),
       scrollbar: choice('Scrollbar', ['auto', 'always', 'hover', 'scroll']),
+      heightMode: choice('Height mode', ['fixed', 'maximum', 'auto']),
+      maxHeight: numeric('Maximum height (px)', 70, 400),
+      showScrollAction: flag('Show scroll to start'),
+      viewportClassName: textField('Viewport class'),
+      contentClassName: textField('Content class'),
       height: numeric('Height (px)', 70, 400),
       dir: choice('Direction', ['ltr', 'rtl']),
     },
-    defaults: { scrollbar: 'auto', height: 192, dir: 'ltr' },
+    defaults: {
+      variant: 'outline',
+      padding: 'md',
+      orientation: 'both',
+      scrollbar: 'auto',
+      heightMode: 'fixed',
+      maxHeight: 192,
+      showScrollAction: false,
+      viewportClassName: '',
+      contentClassName: '',
+      height: 192,
+      dir: 'ltr',
+    },
     preview: (props, options) => <ScrollAreaExample {...props} {...options} />,
-    code: (props) => usage('scroll-area', props, ['height']),
+    code: (props) =>
+      usage('scroll-area', props, [
+        'height',
+        'maxHeight',
+        'orientation',
+        'heightMode',
+        'showScrollAction',
+      ]),
   },
   {
     id: 'spinner',
@@ -513,7 +743,8 @@ export const extended: Entry[] = [
     title: 'Progress',
     category: 'Feedback',
     icon: ChartNoAxesColumn,
-    description: 'Choose Gauge for a 90°, 180° or full 360° arc. The gap always faces down.',
+    description:
+      'Display progress as a line or a gauge with an adjustable sweep. Partial arcs open downward.',
     controls: {
       value: numeric('Value', 0),
       max: numeric('Maximum', 1),
@@ -572,7 +803,7 @@ export const extended: Entry[] = [
     title: 'Checkbox',
     category: 'Forms',
     icon: SquareCheck,
-    description: 'Toggles a value with an optional indeterminate state.',
+    description: 'Checkbox represents a checked, unchecked or indeterminate state.',
     controls: {
       caption: textField('Label'),
       defaultChecked: flag('Initially checked'),
@@ -607,11 +838,7 @@ export const extended: Entry[] = [
     },
     defaults: { caption: 'Notifications', defaultChecked: true, disabled: false },
     preview: (props, options) => (
-      <SwitchExample
-        key={String(props.defaultChecked) + '-' + props.indeterminate}
-        {...props}
-        {...options}
-      />
+      <SwitchExample key={String(props.defaultChecked)} {...props} {...options} />
     ),
     code: (props) => usage('switch', props),
   },
@@ -620,7 +847,7 @@ export const extended: Entry[] = [
     title: 'RadioGroup',
     category: 'Forms',
     icon: CircleDot,
-    description: 'Allows a single choice from a list.',
+    description: 'RadioGroup lets users select one option with the keyboard or pointer.',
     controls: {
       defaultValue: choice('Default value', ['public', 'private']),
       orientation: choice('Orientation', ['vertical', 'horizontal']),
@@ -645,12 +872,15 @@ export const extended: Entry[] = [
     title: 'Slider',
     category: 'Forms',
     icon: SlidersHorizontal,
-    description: 'Adjusts one or more values along a range.',
+    description:
+      'Set a single value or use two thumbs to select a range. Drag a thumb to see its value.',
     controls: {
       min: numeric('Minimum', -1000, 9999),
       max: numeric('Maximum', 1, 10000),
       step: numeric('Step', 1, 1000),
       defaultValue: numeric('Default value', -1000, 10000),
+      lowerLabel: textField('First thumb name'),
+      upperLabel: textField('Second thumb name'),
       range: flag('Range selection'),
       endValue: numeric('Upper value', -1000, 10000),
       orientation: choice('Orientation', ['horizontal', 'vertical']),
@@ -664,6 +894,8 @@ export const extended: Entry[] = [
       max: 100,
       step: 1,
       defaultValue: 40,
+      lowerLabel: 'Lower value',
+      upperLabel: 'Upper value',
       range: false,
       endValue: 80,
       orientation: 'horizontal',
@@ -672,16 +904,16 @@ export const extended: Entry[] = [
       showValue: true,
       suffix: '',
     },
-    preview: ({ defaultValue, range, endValue, ...props }, options) => (
+    preview: ({ defaultValue, range, endValue, lowerLabel, upperLabel, ...props }, options) => (
       <SliderExample
         key={[props.min, props.max, props.step, defaultValue, range, endValue].join('-')}
         {...props}
         defaultValue={range ? [Number(defaultValue), Number(endValue)] : [Number(defaultValue)]}
-        labels={range ? ['Lower value', 'Upper value'] : undefined}
+        labels={range ? [String(lowerLabel), String(upperLabel)] : undefined}
         {...options}
       />
     ),
-    code: ({ defaultValue, range, endValue, ...props }) =>
+    code: ({ defaultValue, range, endValue, lowerLabel, upperLabel, ...props }) =>
       usage('slider', props, ['orientation', 'suffix']).replace(
         /<Slider\s+/,
         () =>
@@ -689,7 +921,7 @@ export const extended: Entry[] = [
           defaultValue +
           (range ? ', ' + endValue : '') +
           ']} ' +
-          (range ? 'labels={["Lower value", "Upper value"]} ' : ''),
+          (range ? 'labels={' + JSON.stringify([lowerLabel, upperLabel]) + '} ' : ''),
       ),
   },
   {
@@ -697,7 +929,7 @@ export const extended: Entry[] = [
     title: 'Toggle',
     category: 'Actions',
     icon: Bold,
-    description: 'Keeps an action pressed until it is toggled again.',
+    description: 'Switch an action between pressed and unpressed states.',
     controls: { defaultPressed: flag('Initially pressed'), disabled: flag('Disabled') },
     defaults: { defaultPressed: false, disabled: false },
     preview: (props, options) => (
@@ -735,18 +967,40 @@ export const extended: Entry[] = [
     title: 'Avatar',
     category: 'Data display',
     icon: CircleUser,
-    description: 'Displays a profile image with a fallback.',
+    description:
+      'Avatar displays an image or fallback. AvatarStatus adds a named status marker at a corner.',
     controls: {
+      size: dotSize,
+      dotSize: { ...dotSize, label: 'Status size' },
+      ring: flag('Status ring'),
+      statusLabel: textField('Accessible status name'),
+      showStatus: flag('Show status'),
+      status: choice('Status', statusOptions),
+      position: choice('Status position', ['bottom-right', 'bottom-left', 'top-right', 'top-left']),
+      pulse: flag('Pulse'),
       fallback: textField('Initials'),
       src: textField('Image URL'),
       alt: textField('Image description'),
       delayMs: numeric('Fallback delay (ms)', 0, 3000),
     },
-    defaults: { fallback: 'AK', src: '', alt: 'Akiya', delayMs: 0 },
+    defaults: {
+      size: 'md',
+      dotSize: 'sm',
+      ring: true,
+      statusLabel: 'Available',
+      showStatus: true,
+      status: 'success',
+      position: 'bottom-right',
+      pulse: false,
+      fallback: 'AK',
+      src: '',
+      alt: 'Akiya',
+      delayMs: 0,
+    },
     preview: (props, options) => (
       <AvatarExample key={String(props.delayMs) + props.src} {...props} {...options} />
     ),
-    code: (props) => usage('avatar', props),
+    code: (props) => usage('avatar', props, ['showStatus']),
   },
   {
     id: 'tabs',
@@ -813,8 +1067,12 @@ export const extended: Entry[] = [
     category: 'Data display',
     icon: Table2,
     description:
-      'Edit cells and headers, or select rows and columns to work on their intersection. Enter saves and Escape cancels.',
+      'DataTable adds sorting, filtering and editing to Table. Enter saves a cell and Escape cancels.',
     controls: {
+      controlled: flag('Controlled data'),
+      highlight: flag('Highlight first row'),
+      strike: flag('Strike second row'),
+      className: textField('Table class'),
       label: textField('Table title'),
       variant: choice('Style', ['plain', 'striped', 'grid']),
       compact: flag('Compact rows'),
@@ -830,6 +1088,10 @@ export const extended: Entry[] = [
       deleteDuration: numeric('Delete duration (ms)', 0, 3000),
     },
     defaults: {
+      controlled: false,
+      highlight: false,
+      strike: false,
+      className: '',
       label: 'Projects',
       variant: 'striped',
       compact: false,
@@ -844,8 +1106,14 @@ export const extended: Entry[] = [
       deleteEffect: 'collapse',
       deleteDuration: 300,
     },
-    preview: (props, options) => <TableExample {...props} {...options} />,
-    code: (props) => usage('table', props),
+    preview: (props, options) => (
+      <TableExample
+        key={[props.controlled, props.highlight, props.strike].join()}
+        {...props}
+        {...options}
+      />
+    ),
+    code: (props) => usage('table', props, ['controlled', 'highlight', 'strike']),
   },
   {
     id: 'breadcrumb',
@@ -994,9 +1262,10 @@ export const extended: Entry[] = [
     controls: {
       ...buttonEffectsControls,
       disabled: flag('Disabled'),
+      label: textField('Accessible name'),
       favorite: flag('Initially selected'),
     },
-    defaults: { ...buttonEffectsDefaults, disabled: false, favorite: false },
+    defaults: { ...buttonEffectsDefaults, label: 'Favorite', disabled: false, favorite: false },
     preview: (props, options) => (
       <IconButtonExample key={String(props.favorite)} {...props} {...options} />
     ),

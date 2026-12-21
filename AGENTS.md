@@ -23,7 +23,8 @@ This guide applies to the whole repository. Komponents is the author's personal 
 2. Check `scripts/komponents.mjs`. The registry rewrites helpers, sibling imports and semantic utilities, includes shared source and preserves the host type scale, spacing and radii. Verify new import patterns, CSS and dependencies in the generated item. A copied component must work outside this monorepo. Never overwrite customized files to get an install to pass.
 3. Add or update a Storybook story, a Playground entry and a shared example when appropriate. Demo controls, live preview and copied usage must agree. Distinguish demo-only controls from public props. Use `withButtons` for configurable actions and control `group` for related settings. Check single and double columns, narrow screens and long labels.
 4. Keep examples renderable during static generation. Access browser APIs in handlers or effects. The Playground registry and `src/registry/usage.ts` supply the examples to `apps/playground/scripts/ai.mjs`. The generator reads built declarations, README design notes and CSS tokens. Preserve the English `## Design foundations` heading and both palette table formats, or update the reader and checks together.
-5. Update tests for changed behavior. Include an interaction or regression case when relevant. Avoid unrelated refactors or dependency upgrades.
+5. Keep new component props and option literals covered by Playground controls. For transformed values, callbacks or slots, connect the actual interaction and register its control in `apps/playground/scripts/props.mjs`. The production Playground build checks declarations and compiles generated usage for individual control changes. Add browser tests for combinations and conditional behavior.
+6. Update tests for changed behavior. Include an interaction or regression case when relevant. Avoid unrelated refactors or dependency upgrades.
 
 ## Static publication and verification
 

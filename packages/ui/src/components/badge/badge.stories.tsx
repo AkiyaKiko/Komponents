@@ -1,3 +1,4 @@
+import { StatusDot } from '../status-dot/status-dot'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 
 import { Badge } from './badge'
@@ -7,11 +8,13 @@ const meta = {
   component: Badge,
   args: { children: 'Published', variant: 'success', size: 'sm' },
   argTypes: {
+    appearance: { control: 'select', options: ['soft', 'solid', 'outline'] },
+    shape: { control: 'select', options: ['rounded', 'pill'] },
     variant: {
       control: 'select',
       options: ['neutral', 'primary', 'success', 'warning', 'info', 'destructive'],
     },
-    size: { control: 'select', options: ['sm', 'md'] },
+    size: { control: 'select', options: ['xs', 'sm', 'md'] },
   },
 } satisfies Meta<typeof Badge>
 
@@ -32,3 +35,14 @@ export const Variants: Story = {
     </div>
   ),
 }
+
+export const Compact: Story = {
+  render: () => (
+    <Badge size="xs" shape="pill" variant="success">
+      <StatusDot variant="success" />
+      Connected
+    </Badge>
+  ),
+}
+export const Solid: Story = { ...Variants, args: { appearance: 'solid' } }
+export const Outline: Story = { ...Variants, args: { appearance: 'outline' } }

@@ -13,7 +13,7 @@ import {
 
 export const icons = { Plus, ArrowRight, Download, Heart, Mail }
 
-export const button = defineDemo({
+const baseButton = defineDemo({
   id: 'button',
   title: 'Button',
   category: 'Actions',
@@ -123,7 +123,7 @@ function buttonSource({ label: raw, icon, ...props }: Props, tag: string) {
 type Slot = 'trigger' | 'primary' | 'secondary'
 type Actions = Partial<Record<Slot, string>>
 const actionControls: Entry['controls'] = {
-  ...button.controls,
+  ...baseButton.controls,
   motion: {
     type: 'select',
     label: 'Enter motion',
@@ -161,7 +161,7 @@ export function withButtons(entry: ButtonDemo, actions: Actions): Entry {
     const variant =
       slot === 'primary' ? (entry.id === 'alert-dialog' ? 'destructive' : 'primary') : 'outline'
     const initial: Props = {
-      ...button.defaults,
+      ...baseButton.defaults,
       variant,
       label: actions[slot]!,
       icon: 'None',
@@ -215,17 +215,60 @@ export function withButtons(entry: ButtonDemo, actions: Actions): Entry {
       const source = entry
         .code(base)
         .replace(
-          /^( *)<(\w+)\s+[^<>]*?\{\.\.\.(\w+Button)\}\s*\/>/gm,
-          (_match, indent, tag, slot) => {
+          /( *)<(\w+)\s+[^<>]*?\{\.\.\.(\w+Button)\}([^<>]*)\/>/g,
+          (_match, indent, tag, slot, extra) => {
             const { jsx, name } = buttonSource(buttons[slot]!, tag)
             if (name) imports.add(name)
-            return indent + jsx.replaceAll('\n', '\n' + indent)
+            return (
+              indent +
+              jsx
+                .replace('<' + tag, () => '<' + tag + extra.trimEnd())
+                .replaceAll('\n', '\n' + indent)
+            )
           },
         )
-      return (
-        (imports.size ? 'import { ' + [...imports].join(', ') + ' } from "lucide-react"\n' : '') +
-        source
-      )
+      return imports.size
+        ? source.replace(
+            /^('use client'\r?\n)?/,
+            (_, directive) =>
+              (directive ?? '') +
+              'import { ' +
+              [...imports].join(', ') +
+              ' } from "lucide-react"\n',
+          )
+        : source
     },
   }
+}
+
+export const button: Entry = {
+  ...baseButton,
+  controls: {
+    ...baseButton.controls,
+    asChild: {
+      type: 'boolean',
+      label: 'Render as link',
+      description: 'Style a native link with Button.',
+    },
+  },
+  defaults: { ...baseButton.defaults, asChild: false },
+  preview: ({ asChild, ...values }, options) => {
+    const props = buttonProps(values)
+    return asChild ? (
+      <Button {...props} {...options} asChild>
+        <a href="#badge">{props.children}</a>
+      </Button>
+    ) : (
+      baseButton.preview(values, options)
+    )
+  },
+  code: ({ asChild, ...values }) => {
+    const source = baseButton.code(values)
+    return asChild
+      ? source
+          .replace('<Button', '<Button asChild')
+          .replace('>\n', '>\n  <a href="#badge">')
+          .replace('\n</Button>', '</a>\n</Button>')
+      : source
+  },
 }

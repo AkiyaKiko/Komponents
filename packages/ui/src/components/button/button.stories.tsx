@@ -88,3 +88,12 @@ export const Corners: Story = {
   args: { variant: 'corners', clickEffect: 'bounce', hoverEffect: 'glow' },
 }
 export const Soft: Story = { args: { variant: 'soft', clickEffect: 'press', hoverEffect: 'grow' } }
+
+export const Link: Story = {
+  render: (args) => (
+    <Button {...args} asChild>
+      <a href="#home">Home</a>
+    </Button>
+  ),
+}
+export const BusyLink: Story = { ...Link, args: { loading: true } }

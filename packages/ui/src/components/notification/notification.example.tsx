@@ -8,11 +8,17 @@ import {
 } from './notification'
 
 type MessageOptions = {
+  customContent?: boolean
+  dedupeKey?: string
+  ariaLabel?: string
   variant?: 'mixed' | 'info' | 'success' | 'warning' | 'error'
   title?: string
   description?: string
 }
 export function NotificationExample({
+  customContent,
+  dedupeKey,
+  ariaLabel,
   variant,
   title,
   description,
@@ -20,22 +26,45 @@ export function NotificationExample({
 }: Omit<NotificationProviderProps, 'children'> & MessageOptions) {
   return (
     <NotificationProvider {...options}>
-      <Actions variant={variant} title={title} description={description} />
+      <Actions
+        customContent={customContent}
+        dedupeKey={dedupeKey}
+        ariaLabel={ariaLabel}
+        variant={variant}
+        title={title}
+        description={description}
+      />
     </NotificationProvider>
   )
 }
 
 function Actions({
+  customContent,
+  dedupeKey,
+  ariaLabel,
   variant = 'mixed',
   title = 'Export',
   description = 'Your design tokens are ready to download.',
 }: MessageOptions) {
-  const { notify, visible, pending, clear } = useNotifications()
+  const { notify, dismiss, visible, pending, clear } = useNotifications()
   const count = useRef(0)
   function send(amount: number) {
     for (let i = 0; i < amount; i++) {
       const n = ++count.current
-      notify({
+      const id = notify({
+        dedupeKey: dedupeKey || undefined,
+        ariaLabel: ariaLabel || undefined,
+        content: customContent ? (
+          <div>
+            <strong>
+              {title} #{n}
+            </strong>
+            <p>{description}</p>
+            <Button size="sm" variant="soft" onClick={() => dismiss(id)}>
+              Dismiss
+            </Button>
+          </div>
+        ) : undefined,
         title: title + ' #' + n,
         description,
         variant: variant === 'mixed' ? (n % 2 ? 'success' : 'info') : variant,

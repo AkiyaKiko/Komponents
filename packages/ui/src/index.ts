@@ -56,3 +56,11 @@ export * from './components/notification/notification.js'
 
 export type { StaggerProps } from './lib/motion.js'
 export * from './components/page-progress/page-progress.js'
+
+export * from './components/file-picker/file-picker.js'
+
+export * from './components/status-dot/status-dot.js'
+
+export * from './components/list/list.js'
+export * from './components/description-list/description-list.js'
+export * from './components/empty/empty.js'

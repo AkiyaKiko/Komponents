@@ -1,3 +1,4 @@
+import { useReference } from '../../registry/reference'
 import { useState } from 'react'
 import { Slider } from '@komponents/ui'
 import { ChevronDown, RotateCcw, SlidersHorizontal } from 'lucide-react'
@@ -12,18 +13,80 @@ interface PropsPanelProps {
 }
 
 const names: Record<string, string> = {
+  xs: 'Extra small',
+  ltr: 'Left to right',
+  rtl: 'Right to left',
   sm: 'Small',
   md: 'Medium',
   lg: 'Large',
   ArrowRight: 'Arrow right',
 }
 function displayName(value: string | number) {
-  return names[value] ?? String(value).replace(/^./, (c) => c.toUpperCase())
+  return (
+    names[value] ??
+    String(value)
+      .replaceAll('-', ' ')
+      .replace(/^./, (c) => c.toUpperCase())
+  )
 }
 
+function PropReference({ id }: { id: string }) {
+  const catalog = useReference()
+  const [open, setOpen] = useState(false)
+  const reference = open ? catalog?.[id] : undefined
+  return (
+    <details className="prop-reference" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary>API reference</summary>
+      <p>{reference?.names.join(' · ')}</p>
+      <p>
+        Declared props and the controls that demonstrate them. See the full API for shared and
+        inherited types.
+      </p>
+      <a href={'./ai/components/' + id + '.md'} target="_blank" rel="noreferrer">
+        Full API and usage ↗
+      </a>
+      {catalog === null ? (
+        <p>Unable to load properties. Reload to retry.</p>
+      ) : (
+        reference?.fields.map(({ owner, key, type, control, help }) => (
+          <div key={owner + '.' + key}>
+            <strong>
+              {owner}.{key}
+            </strong>
+            <code>{type}</code>
+            {help && <p>{help}</p>}
+            <span>Demo · {control}</span>
+          </div>
+        ))
+      )}
+    </details>
+  )
+}
 export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
   const [selected, setSelected] = useState(entry.buttonSlots?.[0])
   function renderField([key, control]: [string, Entry['controls'][string]]) {
+    if (
+      entry.id === 'scroll-area' &&
+      ((key === 'height' && values.heightMode !== 'fixed') ||
+        (key === 'maxHeight' && values.heightMode !== 'maximum'))
+    )
+      return null
+    if (
+      entry.id === 'description-list' &&
+      ((key === 'labelWidth' && values.layout !== 'horizontal') ||
+        (key === 'itemPlaceholder' && !values.customPlaceholder))
+    )
+      return null
+    if (entry.id === 'empty' && values.showMedia && key === 'showIcon') return null
+    if (entry.id === 'empty' && !values.showAction && key.startsWith('primary.')) return null
+    if (
+      entry.id === 'avatar' &&
+      !values.showStatus &&
+      ['status', 'position', 'pulse', 'dotSize', 'ring', 'statusLabel'].includes(key)
+    )
+      return null
+    if (entry.id === 'file-picker' && !values.multiple && ['mode', 'maxFiles'].includes(key))
+      return null
     if (key.includes('.')) {
       const [slot, field] = key.split('.')
       if (slot !== selected) return null
@@ -59,7 +122,8 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
       return null
     if (
       entry.id === 'slider' &&
-      ((key === 'endValue' && !values.range) || (key === 'suffix' && !values.showValue))
+      ((['endValue', 'lowerLabel', 'upperLabel'].includes(key) && !values.range) ||
+        (key === 'suffix' && !values.showValue))
     )
       return null
     if (entry.id === 'checkbox' && key === 'defaultChecked' && values.indeterminate) return null
@@ -67,7 +131,11 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
     const value = values[key]!
     const id = 'property-' + key
     const label = (
-      <label id={id + '-label'} htmlFor={id} title={control.description}>
+      <label
+        id={id + '-label'}
+        htmlFor={id}
+        title={control.description === control.label ? key : control.description}
+      >
         {control.label}
       </label>
     )
@@ -230,6 +298,7 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
 
         {actions}
       </div>
+      <PropReference key={entry.id} id={entry.id} />
     </section>
   )
 }

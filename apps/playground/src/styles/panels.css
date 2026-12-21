@@ -619,3 +619,32 @@ aside nav a {
     align-self: center;
   }
 }
+
+.prop-reference {
+  border-top: 1px solid var(--line);
+  padding: 16px 20px;
+  font-size: 13px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.prop-reference summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--ink);
+}
+.prop-reference a {
+  color: var(--komponents-accent-foreground);
+}
+.prop-reference > div {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.prop-reference strong {
+  color: var(--ink);
+}
+.prop-reference code {
+  display: block;
+  margin: 6px 0;
+  white-space: pre-wrap;
+}

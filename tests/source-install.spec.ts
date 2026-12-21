@@ -47,3 +47,20 @@ test('field includes its input and editor packages stay scoped to textarea', asy
   for (const pkg of ['core', 'pm', 'starter-kit'])
     expect(editor.stdout).toContain('@tiptap/' + pkg + '@')
 })
+
+test('hyphenated sibling imports are portable and scoped', () => {
+  const dir = test.info().outputDir
+  writeFileSync(test.info().outputPath('package.json'), '{}')
+  const install = spawnSync(
+    process.execPath,
+    ['scripts/komponents.mjs', 'add', 'avatar', 'file-picker', '--cwd', dir],
+    { encoding: 'utf8' },
+  )
+  expect(install.status).toBe(0)
+  const file = (name: string) => join(dir, 'src/components/ui', name + '.tsx')
+  expect(readFileSync(file('avatar'), 'utf8')).toContain("from './status-dot'")
+  expect(existsSync(file('status-dot'))).toBe(true)
+  expect(existsSync(file('button'))).toBe(true)
+  expect(existsSync(file('input'))).toBe(false)
+  expect(install.stdout).not.toContain('tiptap')
+})

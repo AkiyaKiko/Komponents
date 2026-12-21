@@ -16,6 +16,8 @@ function Demo({ entry }: { entry: Entry }) {
 
   const [motion, setMotion] = useState(initialMotion)
   const list = [
+    'list',
+    'description-list',
     'stack',
     'skeleton',
     'notification',

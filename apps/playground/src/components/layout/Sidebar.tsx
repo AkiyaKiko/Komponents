@@ -1,3 +1,4 @@
+import { useReference } from '../../registry/reference'
 import { useEffect, useRef, useState } from 'react'
 import { Box, Search, X } from 'lucide-react'
 import { categories, entries } from '../../registry/component-registry'
@@ -9,8 +10,10 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
   const [term, setTerm] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const dialog = useRef<HTMLDialogElement>(null)
-  const results = entries.filter(({ title }) =>
-    title.toLowerCase().includes(term.toLowerCase().replace(/[\s-]/g, '')),
+  const catalog = useReference()
+  const query = term.toLowerCase().replace(/[\s-]/g, '')
+  const results = entries.filter(({ id, title }) =>
+    [title, ...(catalog?.[id]?.names ?? [])].some((name) => name.toLowerCase().includes(query)),
   )
   const [mobile, setMobile] = useState(() => matchMedia('(max-width: 820px)').matches)
 
@@ -68,7 +71,9 @@ export function Sidebar({ active, open, onClose }: SidebarProps) {
                 setTerm('')
               }
               if (e.key === 'Enter' && results[0]) {
-                window.location.hash = results[0].id
+                window.location.hash = (
+                  results.find((e) => e.title.toLowerCase() === query) ?? results[0]
+                ).id
                 e.currentTarget.blur()
                 finish()
               }

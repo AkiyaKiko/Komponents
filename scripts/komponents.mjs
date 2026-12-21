@@ -50,7 +50,8 @@ const motionFile = {
 function rules(container) {
   const entries = []
   for (const node of container.nodes) {
-    if (node.type === 'decl') entries.push([node.prop, node.value])
+    if (node.type === 'decl')
+      entries.push([node.prop, node.value + (node.important ? ' !important' : '')])
     if (node.type === 'rule') entries.push([node.selector, rules(node)])
     if (node.type === 'atrule')
       entries.push(['@' + node.name + (node.params ? ' ' + node.params : ''), rules(node)])
@@ -65,19 +66,22 @@ const styles =
   behavior
 
 // Leave the host's type scale, radius, fonts and spacing intact.
-function component(id) {
+function component(id, ancestors = []) {
+  if (ancestors.includes(id))
+    throw Error('Circular UI dependency ' + [...ancestors, id].join(' -> '))
   const content = read(ui + '/components/' + id + '/' + id + '.tsx')
     .replace('../../lib/motion.js', './komponents-motion')
     .replace('../../lib/cn.js', '@/lib/utils')
-    .replace(/from '\.\.\/(\w+)\/\1\.js'/g, "from './$1'")
+    .replace(/from '\.\.\/([\w-]+)\/\1\.js'/g, "from './$1'")
     .replace(/\bkomponents /g, '')
     .replace(/\b(bg|text|border|outline|ring)-([\w-]+)/g, (token, prefix, color) =>
       Object.hasOwn(light, 'k-' + color) ? prefix + '-k-' + color : token,
     )
   // Include sibling primitives for both standalone registry installs and the local CLI.
   const sources = [{ path: 'ui/' + id + '.tsx', type: 'registry:ui', content }, motionFile]
-  for (const [, sibling] of content.matchAll(/from '\.\/(\w+)'/g)) {
-    for (const file of component(sibling).files) {
+  for (const [, sibling] of content.matchAll(/from '\.\/([\w-]+)'/g)) {
+    if (sibling === 'komponents-motion') continue
+    for (const file of component(sibling, [...ancestors, id]).files) {
       if (!sources.some((item) => item.path === file.path)) sources.push(file)
     }
   }
@@ -112,7 +116,7 @@ function generate() {
     const stale = join(folder, id + '.json')
     if (existsSync(stale)) unlinkSync(stale)
   }
-  const items = names.map(component)
+  const items = names.map((id) => component(id))
   for (const item of items)
     writeFileSync(join(folder, item.name + '.json'), JSON.stringify(item, null, 2))
   writeFileSync(join(folder, 'index.json'), JSON.stringify(names))

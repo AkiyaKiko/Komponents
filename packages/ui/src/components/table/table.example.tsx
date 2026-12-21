@@ -1,5 +1,6 @@
 'use client'
-import { DataTable } from './table'
+import { useState } from 'react'
+import { DataTable, type TableData } from './table'
 import type { DataTableProps } from './table'
 const projects = {
   columns: [
@@ -15,6 +16,27 @@ const projects = {
     { id: '4', cells: { project: 'Migration', owner: 'Alex', status: 'Done', tasks: 4 } },
   ],
 }
-export function TableExample(options: DataTableProps = {}) {
-  return <DataTable defaultData={projects} {...options} />
+export function TableExample({
+  controlled = false,
+  highlight = false,
+  strike = false,
+  ...options
+}: DataTableProps & { controlled?: boolean; highlight?: boolean; strike?: boolean } = {}) {
+  const initial: TableData = {
+    ...projects,
+    rows: projects.rows.map((row, i) => ({
+      ...row,
+      ...(i === 0 ? { highlight } : {}),
+      ...(i === 1 ? { strike } : {}),
+    })),
+  }
+  const [data, setData] = useState(initial)
+  return (
+    <DataTable
+      data={controlled ? data : undefined}
+      onDataChange={setData}
+      defaultData={controlled ? undefined : initial}
+      {...options}
+    />
+  )
 }

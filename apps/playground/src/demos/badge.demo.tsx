@@ -17,15 +17,33 @@ export const badge = defineDemo({
       options: ['neutral', 'primary', 'success', 'warning', 'info', 'destructive'],
       description: 'Communicates the meaning of the status.',
     },
+    shape: {
+      type: 'select',
+      label: 'Shape',
+      options: ['rounded', 'pill'],
+      description: 'Corner shape.',
+    },
+    appearance: {
+      type: 'select',
+      label: 'Appearance',
+      options: ['soft', 'outline', 'solid'],
+      description: 'Emphasis.',
+    },
     size: {
       type: 'select',
       label: 'Size',
-      options: ['sm', 'md'],
+      options: ['xs', 'sm', 'md'],
       segmented: true,
       description: 'Controls padding and font size.',
     },
   },
-  defaults: { label: 'Published', variant: 'success', size: 'md' },
+  defaults: {
+    shape: 'rounded',
+    appearance: 'soft',
+    label: 'Published',
+    variant: 'success',
+    size: 'md',
+  },
   preview: ({ label, ...props }, options) => (
     <Badge {...props} {...options}>
       {label}

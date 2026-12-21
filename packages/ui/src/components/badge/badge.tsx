@@ -15,17 +15,44 @@ const styles = cva(
         info: 'bg-info-subtle text-info',
         destructive: 'bg-danger-subtle text-danger',
       },
-      size: {
-        sm: 'px-2 py-0.5 text-sm',
-        md: 'px-3 py-1 text-base',
-      },
+      shape: { rounded: 'rounded-sm', pill: 'rounded-full' },
+      size: { xs: 'px-1.5 py-0.5 text-xs', sm: 'px-2 py-0.5 text-sm', md: 'px-3 py-1 text-base' },
     },
     defaultVariants: { variant: 'neutral', size: 'sm' },
   },
 )
 
-export type BadgeProps = MotionProps & ComponentPropsWithRef<'span'> & VariantProps<typeof styles>
+export type BadgeProps = MotionProps &
+  ComponentPropsWithRef<'span'> &
+  VariantProps<typeof styles> & { appearance?: 'soft' | 'outline' | 'solid' }
 
-export function Badge({ variant, size, className, ...props }: BadgeProps) {
-  return <span {...motionProps(props)} className={cn(styles({ variant, size }), className)} />
+export function Badge({
+  variant,
+  appearance = 'soft',
+  shape,
+  size,
+  className,
+  ...props
+}: BadgeProps) {
+  return (
+    <span
+      {...motionProps(props)}
+      className={cn(
+        styles({ variant, size, shape }),
+        'max-w-full [overflow-wrap:anywhere]',
+        appearance === 'solid' && 'k-solid-badge',
+        appearance === 'outline' && 'border border-solid border-current bg-transparent',
+        appearance === 'solid' &&
+          {
+            neutral: 'bg-foreground text-background',
+            primary: 'bg-primary text-primary-foreground',
+            success: 'bg-success text-background',
+            info: 'bg-info text-background',
+            warning: 'bg-warning text-background',
+            destructive: 'bg-danger text-background',
+          }[variant ?? 'neutral'],
+        className,
+      )}
+    />
+  )
 }

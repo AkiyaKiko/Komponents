@@ -1,5 +1,12 @@
 'use client'
-import type { ComponentPropsWithRef, ComponentType } from 'react'
+import {
+  isValidElement,
+  cloneElement,
+  type SyntheticEvent,
+  type ReactNode,
+  type ComponentPropsWithRef,
+  type ComponentType,
+} from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
 import {
   motionProps,
@@ -41,9 +48,12 @@ export type ButtonProps = ButtonEffects &
   VariantProps<typeof styles> & {
     /** Locks the button while preserving its accessible name. */
     loading?: boolean
+    /** A single element that forwards props to its interactive root. Put link-specific props and its ref on the child. */
+    asChild?: boolean
   }
 
 export function Button({
+  asChild,
   variant,
   size,
   className,
@@ -56,21 +66,19 @@ export function Button({
   onClick,
   ...props
 }: ButtonProps) {
-  return (
-    <button
-      {...motionProps(props)}
-      {...buttonEffects({
-        hoverEffect,
-        clickEffect,
-        onClick,
-        motion: props.motion,
-        motionDuration: props.motionDuration,
-      })}
-      type={type}
-      disabled={disabled || loading}
-      aria-busy={loading || props['aria-busy']}
-      className={cn(styles({ variant, size }), clickEffect === 'ripple' && 'relative', className)}
-    >
+  const locked = disabled || loading
+  const effects = buttonEffects({
+    hoverEffect,
+    clickEffect,
+    onClick,
+    motion: props.motion,
+    motionDuration: props.motionDuration,
+  })
+  const root = motionProps(props)
+  const classes = cn(styles({ variant, size }), clickEffect === 'ripple' && 'relative', className)
+  const decorate = (content: ReactNode) => (
+    <>
+      {' '}
       {loading && (
         <svg
           width="16"
@@ -91,9 +99,65 @@ export function Button({
           />
         </svg>
       )}
-      {loading && size === 'icon' ? null : children}
+      {loading && size === 'icon' ? null : content}
       {clickEffect === 'ripple' && props.motion !== false && <span aria-hidden data-k-wave="" />}
-    </button>
+    </>
+  )
+  if (!asChild)
+    return (
+      <button
+        {...root}
+        {...effects}
+        type={type}
+        disabled={locked}
+        aria-busy={loading || props['aria-busy']}
+        className={classes}
+      >
+        {decorate(children)}
+      </button>
+    )
+  if (!isValidElement<ComponentPropsWithRef<'button'>>(children))
+    throw Error('Button asChild expects one element')
+  const child = children.props
+  const block = (event: SyntheticEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+  }
+  // Capture prevents client routers from handling disabled links before the bubble phase.
+  return cloneElement(
+    children,
+    {
+      ...root,
+      ...effects,
+      ...child,
+      style: { ...root.style, ...child.style },
+      className: cn(
+        classes,
+        'no-underline',
+        locked && 'cursor-not-allowed opacity-50',
+        child.className,
+      ),
+      'aria-busy': loading || child['aria-busy'] || props['aria-busy'],
+      onClick: (event) => {
+        child.onClick?.(event)
+        if (!event.defaultPrevented) effects.onClick?.(event)
+      },
+      ...(locked
+        ? {
+            'aria-disabled': true,
+            tabIndex: -1,
+            onClickCapture: block,
+            onClick: block,
+            onAuxClickCapture: block,
+            onKeyDownCapture: (event) => {
+              if (event.key === 'Enter' || event.key === ' ') block(event)
+            },
+            ...(children.type === 'a' ? { href: undefined, role: 'link' } : {}),
+            ...(children.type === 'button' ? { disabled: true } : {}),
+          }
+        : {}),
+    },
+    decorate(child.children),
   )
 }
 
