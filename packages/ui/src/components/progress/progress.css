@@ -1,0 +1,82 @@
+[data-k-bar='fluid'] svg {
+  display: block;
+  opacity: 0.4;
+}
+[data-k-bar='flow'] {
+  background-image: repeating-linear-gradient(
+    120deg,
+    transparent 0 8px,
+    rgb(255 255 255/0.28) 8px 16px
+  );
+}
+[data-k-bar='shimmer']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255/0.65), transparent 80%);
+}
+[data-k-orbit] {
+  opacity: 0.4;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes k-flow {
+    to {
+      background-position: 64px 0;
+    }
+  }
+  @keyframes k-glide {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
+  @keyframes k-liquid {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes k-orbit-flow {
+    to {
+      stroke-dashoffset: -30;
+    }
+  }
+  @keyframes k-orbit-glint {
+    to {
+      stroke-dashoffset: -100;
+    }
+  }
+  [data-k-motion] [data-k-arc] {
+    transition: stroke-dasharray var(--k-duration);
+  }
+  [data-k-motion] [data-k-fill] {
+    transition: width var(--k-duration);
+  }
+  [data-k-bar='flow'] {
+    animation: k-flow var(--k-cycle) linear infinite;
+  }
+  [data-k-bar='shimmer']::after {
+    animation: k-glide var(--k-cycle) ease infinite;
+  }
+  [data-k-bar='fluid'] svg {
+    animation: k-liquid var(--k-cycle) linear infinite;
+  }
+  [data-k-orbit] {
+    animation: k-orbit-flow var(--k-cycle) linear infinite;
+  }
+  @keyframes k-tide {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(50px);
+    }
+  }
+  [data-k-tide] {
+    animation: k-tide var(--k-cycle) linear infinite;
+  }
+  [data-k-orbit='shimmer'] {
+    animation-name: k-orbit-glint;
+  }
+}

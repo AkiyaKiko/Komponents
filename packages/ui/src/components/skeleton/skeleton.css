@@ -1,0 +1,39 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes k-sweep {
+    from {
+      transform: translate(calc(-1 * var(--k-x)), calc(-1 * var(--k-y)));
+    }
+    to {
+      transform: translate(var(--k-x), var(--k-y));
+    }
+  }
+  :is(
+    [data-k-motion][data-k-sweep],
+    [data-k-skeleton-group][data-k-motion] > [data-k-sweep]
+  )::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      var(--k-angle),
+      transparent 30%,
+      color-mix(in srgb, var(--komponents-card) 85%, transparent) 50%,
+      transparent 70%
+    );
+    animation: k-sweep var(--k-cycle) linear var(--k-step-delay, 0ms) infinite;
+  }
+  :is(
+    [data-k-motion][data-k-sweep='wave'],
+    [data-k-skeleton-group][data-k-motion] > [data-k-sweep='wave']
+  )::after {
+    background: linear-gradient(
+      var(--k-angle),
+      transparent 6%,
+      color-mix(in srgb, var(--komponents-primary) 15%, transparent) 47%,
+      color-mix(in srgb, var(--komponents-card) 60%, transparent) 62%,
+      transparent 90%
+    );
+    animation-timing-function: ease-in-out;
+  }
+}

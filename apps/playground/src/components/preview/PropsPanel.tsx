@@ -77,6 +77,22 @@ export function PropsPanel({ entry, values, update, reset }: PropsPanelProps) {
         (key === 'itemPlaceholder' && !values.customPlaceholder))
     )
       return null
+    if (
+      entry.id === 'video-player' &&
+      values.controls === 'native' &&
+      [
+        'sources',
+        'accentColor',
+        'seekSeconds',
+        'shortcuts',
+        'gestures',
+        'rates',
+        'hideDelay',
+      ].includes(key)
+    )
+      return null
+    if (entry.id === 'video-player' && values.controls === 'dock' && key === 'hideDelay')
+      return null
     if (entry.id === 'empty' && values.showMedia && key === 'showIcon') return null
     if (entry.id === 'empty' && !values.showAction && key.startsWith('primary.')) return null
     if (

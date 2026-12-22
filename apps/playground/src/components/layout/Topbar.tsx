@@ -1,9 +1,34 @@
+import { Select } from '@komponents/ui'
 import { useEffect, useRef, useState } from 'react'
 import { BookOpen, BookMarked, Menu, Monitor, Moon, Sun, X } from 'lucide-react'
 import { CodePanel } from '../preview/CodePanel'
 
 const themes = { light: Sun, dark: Moon, system: Monitor }
 type Theme = keyof typeof themes
+
+function DesignSwitch() {
+  const [design, setDesign] = useState(() => {
+    const saved = localStorage.getItem('komponents-style')
+    return saved === 'grid' || saved === 'bloom' ? saved : 'studio'
+  })
+  useEffect(() => {
+    document.documentElement.dataset.kStyle = design
+    localStorage.setItem('komponents-style', design)
+  }, [design])
+  return (
+    <Select
+      className="design-picker"
+      aria-label="Design style"
+      title="Design style"
+      value={design}
+      onChange={(event) => setDesign(event.target.value)}
+    >
+      <option value="studio">Studio</option>
+      <option value="grid">Grid</option>
+      <option value="bloom">Bloom</option>
+    </Select>
+  )
+}
 
 function ModeSwitch() {
   const [mode, setMode] = useState<Theme>(() => {
@@ -75,6 +100,7 @@ export function Topbar({ openMenu }: { openMenu: () => void }) {
           <span>Quick start</span>
         </button>
         <span className="separator" />
+        <DesignSwitch />
         <ModeSwitch />
       </div>
       <dialog
@@ -106,8 +132,9 @@ export function Topbar({ openMenu }: { openMenu: () => void }) {
             <code>pnpm ui add button --cwd ../my-app</code> and follow the printed instructions.
           </p>
           <p>
-            Use <code>className="dark"</code> on your page for dark mode. Examples with icons also
-            use <code>lucide-react</code>.
+            Set <code>data-k-style="studio"</code>, <code>"grid"</code> or <code>"bloom"</code> on
+            <code> &lt;html&gt;</code> to switch all components. Add <code>class="dark"</code> for
+            dark mode. Examples with icons also use <code>lucide-react</code>.
           </p>
           <p>
             AI reference · <a href="./llms.txt">Component guide</a> ·{' '}

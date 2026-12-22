@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://akiyakiko.github.io/Komponents/">Playground</a> ·
   <a href="https://akiyakiko.github.io/Komponents/storybook/">Storybook</a> ·
-  <a href="https://akiyakiko.github.io/Komponents/r/index.json">Registry</a> ·
+  <a href="https://akiyakiko.github.io/Komponents/r/registry.json">Registry</a> ·
   <a href="https://akiyakiko.github.io/Komponents/llms.txt">AI docs</a>
 </p>
 
@@ -32,7 +32,24 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 
 For other components, open the [Playground](https://akiyakiko.github.io/Komponents/), choose **Install**, and copy the command. Browse [Storybook](https://akiyakiko.github.io/Komponents/storybook/) for more examples.
 
+Each component points to its prerequisites through `registryDependencies`. The CLI resolves sibling components, tokens, shared CSS and motion helpers. Styles specific to a table, editor or [video player](https://akiyakiko.github.io/Komponents/#video-player) arrive with that component. When upgrading a customized installation, review existing files and CSS before replacing anything.
+
 ## Design foundations
+
+Switch the whole library from the Playground or Storybook toolbar. In an app, set `data-k-style` on `<html>` so dialogs and other portals inherit the same design. Keep light and dark mode independent.
+
+```ts
+document.documentElement.dataset.kStyle = 'grid'
+document.documentElement.classList.toggle('dark', true)
+```
+
+| Style              | Palette and shape                                                  |
+| ------------------ | ------------------------------------------------------------------ |
+| `studio` (default) | Cool neutrals, indigo, balanced corners and low shadows            |
+| `grid`             | Emerald, monospace labels, tight corners and offset shadows        |
+| `bloom`            | Warm neutrals, berry accents, rounded surfaces and diffuse shadows |
+
+The following foundations describe Studio. Each design preserves component variants and the same status roles.
 
 - **Keep the content in focus.** Start with cool neutrals. Reserve soft indigo for the main action, focus and immediate feedback. Use a tint, open corners or whitespace for quieter actions so nested surfaces need fewer outlines.
 - **Compose familiar controls.** A dialog action uses the same Button variants and interactions as a standalone button. Configure layout, emphasis and motion independently. Keep keyboard focus visible and respect reduced motion when enabling animation.
@@ -51,7 +68,7 @@ For other components, open the [Playground](https://akiyakiko.github.io/Komponen
 | `ring`               | `#7478ce` | `#b8baff` | Keyboard focus             |
 | `destructive`        | `#b44650` | `#f09ba4` | Destructive actions        |
 
-The package uses `--komponents-primary`. Source installed via shadcn uses `--k-primary` and `bg-k-primary`, keeping the host project's type scale, spacing and radii. Tune primary, foreground-on-primary and hover colors together. Check contrast in both light and `.dark` modes.
+The package uses `--komponents-primary`. Source installed via shadcn uses `--k-primary` and `bg-k-primary`, keeping the host project's type scale, spacing and radii by default. Tune primary, foreground-on-primary and hover colors together. Check contrast in both light and `.dark` modes.
 
 ## AI lookup
 
@@ -65,5 +82,7 @@ Use Node.js 26 and the pnpm version pinned in `package.json`.
 pnpm install --frozen-lockfile
 pnpm dev
 ```
+
+For a self-hosted registry, generate absolute dependency URLs with `pnpm ui registry --base https://example.com/r/ --out-dir ./dist/r`. Serve that directory at the same URL. The [manifest](https://akiyakiko.github.io/Komponents/r/registry.json) describes all items. The [ID list](https://akiyakiko.github.io/Komponents/r/index.json) contains components only.
 
 Run `pnpm storybook` in a separate terminal for Storybook. Use `pnpm build` to build both sites and the registry.

@@ -16,13 +16,22 @@ test('each registry item has editable React source and a working example', async
   for (const id of names) {
     const item = await (await request.get('/r/' + id + '.json')).json()
     expect(item.type).toBe('registry:ui')
-    expect(item.files[1].path).toBe('ui/komponents-motion.ts')
-    expect(item.css['@media (prefers-reduced-motion: no-preference)']).toHaveProperty(
-      '@keyframes k-enter',
+    expect(item.files).toHaveLength(1)
+    expect(item.files[0].path).toBe('ui/' + id + '.tsx')
+    expect(item.cssVars).toBeUndefined()
+    expect(item.css?.['@media (prefers-reduced-motion: no-preference)']).toBeUndefined()
+    expect(item.registryDependencies).toContain(
+      'https://akiyakiko.github.io/Komponents/r/komponents-motion.json',
     )
+    for (const [, sibling] of item.files[0].content.matchAll(/from '\.\/([\w-]+)'/g)) {
+      expect(names).toContain(sibling)
+      expect(item.registryDependencies).toContain(
+        'https://akiyakiko.github.io/Komponents/r/' + sibling + '.json',
+      )
+    }
     expect(item.files[0].content).not.toMatch(/@komponents|\.\.\/\.\.\/lib|komponents /)
     expect(item.files[0].content).toContain('@/lib/utils')
-    expect(item.cssVars.theme['color-k-primary']).toBe('var(--k-primary)')
+    expect(item.files[0].content).toContain('@/lib/komponents-motion')
     await page.goto('/#' + id)
     await expect(page.getByRole('region', { name: 'Usage' })).toContainText('@/components/ui/' + id)
     await expect(page.getByRole('region', { name: 'Usage' })).not.toContainText('../../lib/motion')
@@ -85,7 +94,7 @@ test('AI guides work without JavaScript and match the install registry', async (
   const short = await (await request.get('/llms.txt')).text()
   const full = await (await request.get('/llms-full.txt')).text()
   const tokens = await (await request.get('/ai/tokens.json')).json()
-  const item = await (await request.get('/r/button.json')).json()
+  const item = await (await request.get('/r/komponents-theme.json')).json()
   expect(index.components).toHaveLength(ids.length)
   expect(short).toContain(base + 'ai/design.md')
   expect(full).toContain('export interface MotionProps')
@@ -104,4 +113,38 @@ test('AI guides work without JavaScript and match the install registry', async (
     expect(doc).toContain('## API')
     expect(doc).not.toContain('...options')
   }
+})
+
+test('registry metadata links the shared styles and motion exactly once', async ({ request }) => {
+  const base = 'https://akiyakiko.github.io/Komponents/r/'
+  const json = async (id: string) => (await request.get('/r/' + id + '.json')).json()
+  const manifest = await json('registry')
+  const ids: string[] = await json('index')
+  const names = manifest.items.map((item: { name: string }) => item.name)
+  expect(new Set(names).size).toBe(ids.length + 3)
+  expect(manifest.$schema).toBe('https://ui.shadcn.com/schema/registry.json')
+  for (const item of manifest.items) {
+    for (const url of item.registryDependencies ?? []) {
+      expect(url.startsWith(base)).toBe(true)
+      expect(names).toContain(url.slice(base.length, -5))
+    }
+  }
+  const motion = await json('komponents-motion')
+  expect(motion.type).toBe('registry:lib')
+  expect(motion.files[0].path).toBe('lib/komponents-motion.ts')
+  expect(motion.css['@media (prefers-reduced-motion: no-preference)']).toHaveProperty(
+    '@keyframes k-enter',
+  )
+  expect(motion.registryDependencies).toEqual([base + 'komponents-styles.json'])
+  const styles = await json('komponents-styles')
+  expect(styles.type).toBe('registry:style')
+  expect(styles.registryDependencies).toEqual([base + 'komponents-theme.json'])
+  expect(styles.css['.k-scroll']['scrollbar-color']).toContain('--k-scroll-thumb')
+  expect((await json('komponents-theme')).cssVars.theme['color-k-primary']).toBe('var(--k-primary)')
+  expect(JSON.stringify(styles.css)).not.toMatch(/\.k-rich|\.k-table-scroll|\.k-video\b/)
+  expect((await json('table')).css['.k-data']).toBeTruthy()
+  const player = await json('video-player')
+  expect(player.css).toHaveProperty('@container k-video (max-width: 555px)')
+  expect(player.dependencies.join(' ')).toContain('lucide-react@')
+  expect((await json('button')).dependencies.join(' ')).not.toContain('lucide-react')
 })

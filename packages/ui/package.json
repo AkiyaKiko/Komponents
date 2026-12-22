@@ -35,6 +35,7 @@
     "@tiptap/starter-kit": "^3.35.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lucide-react": "catalog:",
     "radix-ui": "^1.9.1",
     "tailwind-merge": "^3.7.3"
   },
@@ -52,7 +53,6 @@
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
     "jsdom": "^31.3.0",
-    "lucide-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "storybook": "catalog:",

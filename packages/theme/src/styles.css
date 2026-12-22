@@ -1,0 +1,110 @@
+/* Set the design on the document root so portals and inline UI stay in sync.
+   Studio inherits the default palette and scale. Status roles are shared. */
+[data-k-style='grid'],
+[data-k-style='grid'] .komponents-light {
+  --komponents-background: #f7faf9;
+  --komponents-foreground: #132822;
+  --komponents-card: #ffffff;
+  --komponents-muted: #eaf1ef;
+  --komponents-muted-foreground: #4c665d;
+  --komponents-border: #b6c9c2;
+  --komponents-field-border: #829e96;
+  --komponents-primary: #006953;
+  --komponents-primary-hover: #00513f;
+  --komponents-primary-foreground: #ffffff;
+  --komponents-accent: #d5f4e9;
+  --komponents-accent-foreground: #005944;
+  --komponents-secondary: #dce9e4;
+  --komponents-secondary-hover: #cddfd8;
+  --komponents-secondary-foreground: #143d33;
+  --komponents-ring: #11866b;
+  --komponents-scroll-thumb: #99b7ae;
+  --komponents-scroll-hover: #648f80;
+  --komponents-scroll-active: #006953;
+}
+
+[data-k-style='grid']:is(.dark, .komponents-dark),
+[data-k-style='grid'] :is(.dark, .komponents-dark) {
+  --komponents-background: #0e1918;
+  --komponents-foreground: #e6f6ef;
+  --komponents-card: #142522;
+  --komponents-muted: #1b302b;
+  --komponents-muted-foreground: #a0bbb2;
+  --komponents-border: #38564d;
+  --komponents-field-border: #55796d;
+  --komponents-primary: #65ebbe;
+  --komponents-primary-hover: #91ffda;
+  --komponents-primary-foreground: #063a2a;
+  --komponents-accent: #194b3a;
+  --komponents-accent-foreground: #9af9da;
+  --komponents-secondary: #244037;
+  --komponents-secondary-hover: #305447;
+  --komponents-secondary-foreground: #ecfdf6;
+  --komponents-ring: #66e4bb;
+  --komponents-scroll-thumb: #3b6357;
+  --komponents-scroll-hover: #599380;
+  --komponents-scroll-active: #65ebbe;
+}
+
+[data-k-style='bloom'],
+[data-k-style='bloom'] .komponents-light {
+  --komponents-background: #fff9f6;
+  --komponents-foreground: #36242f;
+  --komponents-card: #ffffff;
+  --komponents-muted: #fbf0ee;
+  --komponents-muted-foreground: #775f69;
+  --komponents-border: #eedcda;
+  --komponents-field-border: #d4b9bf;
+  --komponents-primary: #98406d;
+  --komponents-primary-hover: #82305b;
+  --komponents-primary-foreground: #ffffff;
+  --komponents-accent: #fce3ef;
+  --komponents-accent-foreground: #85345c;
+  --komponents-secondary: #f7e8e4;
+  --komponents-secondary-hover: #efdbd9;
+  --komponents-secondary-foreground: #563543;
+  --komponents-ring: #b95687;
+  --komponents-scroll-thumb: #d7b3c3;
+  --komponents-scroll-hover: #bf86a1;
+  --komponents-scroll-active: #98406d;
+}
+
+[data-k-style='bloom']:is(.dark, .komponents-dark),
+[data-k-style='bloom'] :is(.dark, .komponents-dark) {
+  --komponents-background: #201820;
+  --komponents-foreground: #fbedf3;
+  --komponents-card: #2b2029;
+  --komponents-muted: #382933;
+  --komponents-muted-foreground: #cdb4bf;
+  --komponents-border: #523945;
+  --komponents-field-border: #775868;
+  --komponents-primary: #f4a6ce;
+  --komponents-primary-hover: #ffc3df;
+  --komponents-primary-foreground: #501636;
+  --komponents-accent: #572740;
+  --komponents-accent-foreground: #ffc3df;
+  --komponents-secondary: #48313d;
+  --komponents-secondary-hover: #614353;
+  --komponents-secondary-foreground: #ffeef6;
+  --komponents-ring: #f4a6ce;
+  --komponents-scroll-thumb: #735361;
+  --komponents-scroll-hover: #a5748b;
+  --komponents-scroll-active: #f4a6ce;
+}
+
+[data-k-style='grid'] {
+  --komponents-radius-sm: 2px;
+  --komponents-radius-md: 3px;
+  --komponents-radius-lg: 5px;
+  --komponents-font: ui-monospace, 'Cascadia Code', monospace;
+  --komponents-shadow-sm: 0 2px 0 color-mix(in srgb, var(--komponents-foreground) 24%, transparent);
+  --komponents-shadow-md: 3px 3px 0 color-mix(in srgb, var(--komponents-primary) 24%, transparent);
+}
+[data-k-style='bloom'] {
+  --komponents-radius-sm: 10px;
+  --komponents-radius-md: 16px;
+  --komponents-radius-lg: 22px;
+  --komponents-font: 'Nunito Sans', 'Segoe UI', system-ui, sans-serif;
+  --komponents-shadow-sm: 0 3px 7px rgb(100 32 65 / 12%);
+  --komponents-shadow-md: 0 10px 28px rgb(100 32 65 / 18%);
+}

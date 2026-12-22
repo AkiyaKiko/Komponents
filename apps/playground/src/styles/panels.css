@@ -648,3 +648,14 @@ aside nav a {
   margin: 6px 0;
   white-space: pre-wrap;
 }
+
+[data-example='video-player'] .preview-panel:not(.full-preview) .canvas {
+  height: auto;
+  min-height: 240px;
+}
+[data-example='video-player'] .sample {
+  padding: clamp(10px, 2vw, 24px);
+}
+[data-example='video-player'] .sample > .k-video {
+  max-width: 960px;
+}

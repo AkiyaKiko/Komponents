@@ -3,12 +3,39 @@ import { CodeXml, Download, X } from 'lucide-react'
 import type { Entry } from '../../registry/types'
 import { CodePanel } from './CodePanel'
 
+type Source = { path: string; content: string }
+type RegistryItem = {
+  files?: Source[]
+  registryDependencies?: string[]
+  css?: object
+  cssVars?: object
+}
+
+// Resolve our own dependency URLs against the current preview, including local builds.
+async function sources(id: string, seen = new Set<string>()): Promise<Source[]> {
+  if (seen.has(id)) return []
+  seen.add(id)
+  const response = await fetch(new URL('r/' + id + '.json', document.baseURI))
+  if (!response.ok) throw Error('Missing source for ' + id)
+  const item: RegistryItem = await response.json()
+  const files = [...(item.files ?? [])]
+  if (item.css || item.cssVars)
+    files.push({
+      path: id + '.json',
+      content: JSON.stringify({ cssVars: item.cssVars, css: item.css }, null, 2),
+    })
+  for (const url of item.registryDependencies ?? []) {
+    const dep = new URL(url).pathname.match(/\/r\/([\w-]+)\.json$/)?.[1]
+    if (dep) files.push(...(await sources(dep, seen)))
+  }
+  return files
+}
+
 export function Install({ entry, inline = false }: { entry: Entry; inline?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [files, setFiles] = useState<{ path: string; content: string }[]>([])
+  const [files, setFiles] = useState<Source[]>([])
   const [error, setError] = useState(false)
   const registryUrl = (id: string) => new URL('r/' + id + '.json', document.baseURI).href
-  const url = registryUrl(entry.id)
   const ids = new Set([
     entry.id,
     ...Array.from(
@@ -22,10 +49,7 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
     if (files.length) return
     setError(false)
     try {
-      const response = await fetch(url)
-      if (!response.ok) throw Error()
-      const item = await response.json()
-      setFiles(item.files)
+      setFiles(await sources(entry.id))
     } catch {
       setError(true)
     }
@@ -65,7 +89,8 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
         {install}
         <p>
           Run this command from your shadcn project while the registry is online. Edit the installed
-          file in your UI folder. The source below uses the shared cn helper and theme colors.
+          file in your UI folder. The CLI resolves shared dependencies once. Set{' '}
+          <code>data-k-style</code> on the HTML root to studio, grid or bloom.
         </p>
         {files.length ? (
           files.map((file) => (
@@ -73,7 +98,9 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
               key={file.path}
               title={file.path.replace(/^ui\//, '')}
               code={file.content}
-              language={file.path.endsWith('.tsx') ? 'TSX' : 'TS'}
+              language={
+                file.path.endsWith('.tsx') ? 'TSX' : file.path.endsWith('.json') ? 'JSON' : 'TS'
+              }
             />
           ))
         ) : (

@@ -1,4 +1,5 @@
 'use client'
+import { useRef, useImperativeHandle } from 'react'
 import type { CSSProperties, Ref, ComponentPropsWithRef as Props } from 'react'
 import { ScrollArea as UI } from 'radix-ui'
 import { listProps, type StaggerProps, type MotionProps } from '../../lib/motion.js'
@@ -41,6 +42,9 @@ export function ScrollArea({
   onAnimationStart,
   ...props
 }: ScrollAreaProps) {
+  const viewport = useRef<HTMLDivElement>(null)
+  useImperativeHandle(ref, () => viewport.current!, [])
+  useImperativeHandle(viewportRef, () => viewport.current!, [])
   const { children: items, ...root } = listProps({
     children,
     stagger,
@@ -68,7 +72,7 @@ export function ScrollArea({
       <UI.Viewport
         tabIndex={0}
         {...props}
-        ref={viewportRef ?? ref}
+        ref={viewport}
         data-k-axis={orientation}
         className={cn(
           'komponents box-border h-full w-full max-h-[inherit] rounded-[inherit] focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2',

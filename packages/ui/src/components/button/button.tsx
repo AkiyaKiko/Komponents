@@ -17,19 +17,23 @@ import {
 import { cn } from '../../lib/cn.js'
 
 const styles = cva(
-  'komponents box-border m-0 inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-solid border-transparent font-sans font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring enabled:active:opacity-85 disabled:cursor-not-allowed disabled:opacity-50',
+  'komponents box-border m-0 inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-md border border-solid border-transparent font-sans font-medium leading-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring not-disabled:not-aria-disabled:active:opacity-85 disabled:cursor-not-allowed disabled:opacity-50',
   {
     variants: {
       variant: {
-        corners: 'k-corners bg-transparent text-accent-foreground enabled:hover:bg-accent',
-        soft: 'bg-accent text-accent-foreground enabled:hover:bg-secondary-hover',
-        primary: 'bg-primary text-primary-foreground shadow-sm enabled:hover:bg-primary-hover',
-        secondary: 'bg-secondary text-secondary-foreground enabled:hover:bg-secondary-hover',
-        outline: 'border-field-border bg-card text-foreground shadow-sm enabled:hover:bg-muted',
-        ghost: 'bg-transparent text-foreground enabled:hover:bg-secondary',
+        corners:
+          'k-corners bg-transparent text-accent-foreground not-disabled:not-aria-disabled:hover:bg-accent',
+        soft: 'bg-accent text-accent-foreground not-disabled:not-aria-disabled:hover:bg-secondary-hover',
+        primary:
+          'bg-primary text-primary-foreground shadow-sm not-disabled:not-aria-disabled:hover:bg-primary-hover',
+        secondary:
+          'bg-secondary text-secondary-foreground not-disabled:not-aria-disabled:hover:bg-secondary-hover',
+        outline:
+          'border-field-border bg-card text-foreground shadow-sm not-disabled:not-aria-disabled:hover:bg-muted',
+        ghost: 'bg-transparent text-foreground not-disabled:not-aria-disabled:hover:bg-secondary',
         destructive:
-          'bg-destructive text-destructive-foreground shadow-sm enabled:hover:bg-destructive-hover',
-        link: 'bg-transparent text-accent-foreground underline-offset-4 enabled:hover:underline',
+          'bg-destructive text-destructive-foreground shadow-sm not-disabled:not-aria-disabled:hover:bg-destructive-hover',
+        link: 'bg-transparent text-accent-foreground underline-offset-4 not-disabled:not-aria-disabled:hover:underline',
       },
       size: {
         sm: 'h-9 px-3 py-0 text-sm',
@@ -78,7 +82,6 @@ export function Button({
   const classes = cn(styles({ variant, size }), clickEffect === 'ripple' && 'relative', className)
   const decorate = (content: ReactNode) => (
     <>
-      {' '}
       {loading && (
         <svg
           width="16"
@@ -130,6 +133,7 @@ export function Button({
       ...root,
       ...effects,
       ...child,
+      ...(children.type === 'button' && { type: child.type ?? type }),
       style: { ...root.style, ...child.style },
       className: cn(
         classes,

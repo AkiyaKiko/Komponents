@@ -1,3 +1,4 @@
+import { URL } from 'node:url'
 import process from 'node:process'
 import { verifyExamples } from './verify-examples.mjs'
 import { inspectProps } from './props.mjs'
@@ -45,7 +46,7 @@ function variables(file) {
 const light = variables('tokens')
 const dark = variables('themes')
 const foundation = Object.fromEntries(Object.entries(light).filter(([key]) => !(key in dark)))
-const registry = data('r/button.json').cssVars
+const registry = data('r/komponents-theme.json').cssVars
 const modes = Object.fromEntries(
   Object.keys(dark).map((key) => {
     const token = 'k-' + key
@@ -65,7 +66,19 @@ const modes = Object.fromEntries(
     ]
   }),
 )
+const designs = { studio: {} }
+postcss.parse(read('packages/theme/src/styles.css')).walkRules((rule) => {
+  const id = rule.selector.match(/data-k-style='([\w-]+)'/)?.[1]
+  if (!id) return
+  const values = (designs[id] ??= {})
+  rule.walkDecls(/^--komponents-/, (decl) => {
+    const key = decl.prop.slice('--komponents-'.length)
+    const mode = key in modes ? (rule.selector.includes('.dark') ? 'dark' : 'light') : 'foundation'
+    ;(values[mode] ??= {})[key] = decl.value
+  })
+})
 const tokens = {
+  designs,
   packagePrefix: '--komponents-',
   darkSelectors: ['.dark', '.komponents-dark'],
   foundation,
@@ -126,9 +139,9 @@ const components = entries.map((entry) => {
   const url = (key) => base + 'r/' + key + '.json'
   const path = 'ai/components/' + id + '.md'
   const install = 'pnpm dlx shadcn@latest add ' + required.map(url).join(' ')
-  const siblings = item.files
-    .filter((f) => f.path.endsWith('.tsx') && f.path !== 'ui/' + id + '.tsx')
-    .map((f) => f.path.slice(3, -4))
+  const siblings = item.registryDependencies
+    .map((dep) => new URL(dep).pathname.split('/').at(-1).slice(0, -5))
+    .filter((key) => ids.includes(key))
   const related = [...new Set([...siblings, ...required.slice(1)])]
   const links = [
     link('Playground', '#' + id),
@@ -174,6 +187,9 @@ const header = [
   'Choose a component below, read its API and use its example install command in a shadcn project. The registry copies editable source. Preserve local edits when updating shared files. Use the component page for types and the registry JSON for implementation details.',
   '## Reference',
   [
+    '- ' +
+      link('Registry manifest', 'r/registry.json') +
+      ' — follow registryDependencies for shared CSS, tokens, motion and sibling source',
     '- ' + link('Component properties and Playground controls', 'ai/props.json'),
     '- ' + link('Component index', 'ai/index.json') + ' — search IDs, categories and descriptions',
     '- ' +

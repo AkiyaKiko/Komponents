@@ -38,6 +38,7 @@ export default defineConfig({
         'clsx',
         'tailwind-merge',
         'radix-ui',
+        'lucide-react',
       ],
     },
   },

@@ -104,3 +104,27 @@ it('supports an entry form with keyboard submit and a separate secondary action'
   await user.click(screen.getByText('Cancel'))
   expect(submit).toHaveBeenCalledOnce()
 })
+
+it('keeps a slotted native action from submitting a form unless requested', async () => {
+  const user = userEvent.setup()
+  const submit = vi.fn()
+  render(
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        submit()
+      }}
+    >
+      <Button asChild>
+        <button>Stay</button>
+      </Button>
+      <Button asChild>
+        <button type="submit">Send</button>
+      </Button>
+    </form>,
+  )
+  await user.click(screen.getByRole('button', { name: 'Stay' }))
+  expect(submit).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(submit).toHaveBeenCalledOnce()
+})

@@ -2,19 +2,25 @@ import { useEffect } from 'react'
 import type { Preview } from '@storybook/react-vite'
 import '@komponents/ui/styles.css'
 
-function PortalTheme({ dark }: { dark: boolean }) {
+function PortalTheme({ dark, design }: { dark: boolean; design: string }) {
   useEffect(() => {
     const root = document.documentElement
     root.classList.toggle('komponents-dark', dark)
+    root.dataset.kStyle = design
     return () => {
       root.classList.remove('komponents-dark')
+      delete root.dataset.kStyle
     }
-  }, [dark])
+  }, [dark, design])
   return null
 }
 const preview: Preview = {
   tags: ['autodocs'],
   globalTypes: {
+    design: {
+      description: 'Design style',
+      toolbar: { icon: 'paintbrush', items: ['studio', 'grid', 'bloom'], dynamicTitle: true },
+    },
     theme: {
       description: 'Component color scheme',
       toolbar: {
@@ -24,7 +30,7 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: 'light' },
+  initialGlobals: { theme: 'light', design: 'studio' },
   parameters: {
     layout: 'fullscreen',
     controls: { expanded: true },
@@ -46,7 +52,7 @@ const preview: Preview = {
           placeItems: 'center',
         }}
       >
-        <PortalTheme dark={globals.theme === 'dark'} />
+        <PortalTheme design={globals.design} dark={globals.theme === 'dark'} />
         <Story />
       </div>
     ),

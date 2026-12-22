@@ -1,0 +1,20 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes k-page-done {
+    0% {
+      opacity: 1;
+    }
+    60% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+  .k-page-progress[data-smooth='true'] > div {
+    transition: width 220ms ease-out;
+  }
+  .k-page-progress[data-phase='finishing'] > div {
+    transition-duration: calc(var(--k-finish) * 0.55);
+    animation: k-page-done var(--k-finish) both;
+  }
+}

@@ -1,3 +1,4 @@
+import { videoPlayer } from '../demos/video-player.demo'
 import { notification } from '../demos/notification.demo'
 import { button } from '../demos/button.demo'
 import { extended } from '../demos/extended'
@@ -16,6 +17,7 @@ export const entries = [
   grid,
   ...extended,
   notification,
+  videoPlayer,
 ]
 export const categories = [...new Set(entries.map((entry) => entry.category))]
 

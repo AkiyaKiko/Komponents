@@ -109,3 +109,41 @@ test('properties adapt to the available panel width without resetting edits', as
     expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
   }
 })
+
+test('design styles update colors and geometry without resetting state or dark mode', async ({
+  page,
+}) => {
+  await page.goto('/#input')
+  const design = page.getByRole('combobox', { name: 'Design style' })
+  const input = page.getByTestId('preview').getByRole('textbox')
+  await input.fill('keep this')
+  await design.selectOption('grid')
+  await expect(input).toHaveCSS('border-radius', '3px')
+  await expect(input).toHaveValue('keep this')
+  await page.getByRole('button', { name: 'dark theme' }).click()
+  await expect(input).toHaveCSS('background-color', 'rgb(20, 37, 34)')
+  await design.selectOption('bloom')
+  await expect(input).toHaveCSS('border-radius', '16px')
+  await expect(input).toHaveCSS('background-color', 'rgb(43, 32, 41)')
+  await page.reload()
+  await expect(design).toHaveValue('bloom')
+  await page.goto('/#dialog')
+  await page.getByTestId('preview').getByRole('button').click()
+  await expect(page.getByRole('dialog', { name: 'Project details' })).toHaveCSS(
+    'background-color',
+    'rgb(43, 32, 41)',
+  )
+})
+
+test('Button asChild applies themed hover colors to links and respects disabled state', async ({
+  page,
+}) => {
+  await page.goto('/#button')
+  await page.getByRole('switch', { name: 'Render as link' }).click()
+  const link = page.getByTestId('preview').getByRole('link')
+  await link.hover()
+  await expect(link).toHaveCSS('background-color', 'rgb(80, 84, 166)')
+  await page.getByRole('switch', { name: 'Disabled' }).click()
+  await link.hover()
+  await expect(link).toHaveCSS('background-color', 'rgb(93, 97, 181)')
+})

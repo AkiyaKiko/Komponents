@@ -31,7 +31,7 @@ function Demo({ entry }: { entry: Entry }) {
   ].includes(entry.id)
   const interactive =
     entry.category === 'Overlays' ||
-    ['tabs', 'collapsible', 'page-progress', 'notification'].includes(entry.id)
+    ['video-player', 'tabs', 'collapsible', 'page-progress', 'notification'].includes(entry.id)
   const options = motion.enabled
     ? {
         motion: motion.enter,

@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://akiyakiko.github.io/Komponents/">在线体验</a> ·
   <a href="https://akiyakiko.github.io/Komponents/storybook/">Storybook</a> ·
-  <a href="https://akiyakiko.github.io/Komponents/r/index.json">源码目录</a> ·
+  <a href="https://akiyakiko.github.io/Komponents/r/registry.json">源码目录</a> ·
   <a href="https://akiyakiko.github.io/Komponents/llms.txt">AI 文档</a>
 </p>
 
@@ -32,7 +32,24 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 
 其他组件可以在 [Playground](https://akiyakiko.github.io/Komponents/) 里点 **Install** 复制安装命令。更多示例见 [Storybook](https://akiyakiko.github.io/Komponents/storybook/)。
 
+每个组件通过 `registryDependencies` 声明依赖，CLI 自动解析子组件、主题令牌、公共 CSS 和动效工具。表格、富文本编辑器和[视频播放器](https://akiyakiko.github.io/Komponents/#video-player)等组件的专用样式随组件按需安装。升级时请先检查已有源码和样式，保留本地修改。
+
 ## 设计基础
+
+在 Playground 或 Storybook 顶部切换整套设计风格。在自己的应用中，把 `data-k-style` 放在 `<html>` 上，弹窗等通过 Portal 渲染的组件就会一起切换。亮暗模式可以单独设置。
+
+```ts
+document.documentElement.dataset.kStyle = 'grid'
+document.documentElement.classList.toggle('dark', true)
+```
+
+| 风格             | 配色与形态                           |
+| ---------------- | ------------------------------------ |
+| `studio`（默认） | 冷灰与靛蓝，适中的圆角和轻阴影       |
+| `grid`           | 翡翠绿、等宽字、小圆角和偏移硬阴影   |
+| `bloom`          | 暖灰与莓果色，大圆角和柔和的扩散阴影 |
+
+下表以 Studio 为基准。各风格保留组件变体和状态色的语义。
 
 - **让内容先被看见。** 冷灰色打底，柔和的蓝紫色标记主操作、焦点和即时反馈。次要操作优先用浅色填充、留白或四角线框，避免每层容器都画一圈边框。
 - **相同的操作复用相同的组件。** 弹窗里的按钮沿用 Button 的变体和交互。布局、视觉层级与动效分别配置，键盘焦点始终可见。动效按需开启，并尊重减少动态效果的系统偏好。
@@ -51,7 +68,7 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 | `ring`               | `#7478ce` | `#b8baff` | 键盘焦点           |
 | `destructive`        | `#b44650` | `#f09ba4` | 破坏性操作         |
 
-组件包使用 `--komponents-primary`。通过 shadcn 安装的源码使用 `--k-primary` 和 `bg-k-primary`，保留宿主项目的字号、间距和圆角。定制主色时一起调整前景色与悬停色，分别检查浅色和 `.dark` 下的对比度。
+组件包使用 `--komponents-primary`。通过 shadcn 安装的源码使用 `--k-primary` 和 `bg-k-primary`，默认保留宿主项目的字号、间距和圆角。定制主色时一起调整前景色与悬停色，分别检查浅色和 `.dark` 下的对比度。
 
 ## AI 快速查询
 
@@ -60,6 +77,8 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 ## 本地开发
 
 使用 Node.js 26 和 `package.json` 指定的 pnpm 版本。
+
+如需自行托管，运行 `pnpm ui registry --base https://example.com/r/ --out-dir ./dist/r`，把生成目录托管到对应地址。[分发清单](https://akiyakiko.github.io/Komponents/r/registry.json)包含所有条目，[ID 列表](https://akiyakiko.github.io/Komponents/r/index.json)仅包含组件。
 
 ```sh
 pnpm install --frozen-lockfile

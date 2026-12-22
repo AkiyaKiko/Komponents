@@ -28,7 +28,15 @@ export type Entry = {
   id: string
   title: string
   icon: LucideIcon
-  category: 'Actions' | 'Data display' | 'Forms' | 'Layout' | 'Navigation' | 'Overlays' | 'Feedback'
+  category:
+    | 'Actions'
+    | 'Data display'
+    | 'Forms'
+    | 'Layout'
+    | 'Navigation'
+    | 'Overlays'
+    | 'Feedback'
+    | 'Media'
   description: string
   buttonSlots?: string[]
   controls: Controls

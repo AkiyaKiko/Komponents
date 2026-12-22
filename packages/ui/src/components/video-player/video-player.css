@@ -1,0 +1,333 @@
+/* Only shipped with VideoPlayer. Breakpoints follow the frame, including embedded players. */
+.k-video {
+  --k-video-color: var(--k-video-accent, var(--komponents-primary));
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  container: k-video / inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.k-video:focus-visible,
+.k-video .k-vp-range:focus-visible {
+  outline: 2px solid var(--komponents-ring);
+  outline-offset: 2px;
+}
+.k-vp-screen {
+  width: 100%;
+  position: relative;
+  background: #080910;
+  overflow: hidden;
+}
+.k-video:fullscreen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 0;
+}
+.k-video:fullscreen .k-vp-screen {
+  flex: 1;
+  min-height: 0;
+}
+.k-video .k-vp-dismiss {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgb(0 0 0 / 16%);
+}
+.k-vp-screen video,
+.k-vp-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.k-vp-surface {
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.k-vp-title {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 16px 18px 34px;
+  background: linear-gradient(rgb(4 6 13 / 65%), transparent);
+  color: white;
+  font-weight: 600;
+  pointer-events: none;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.k-vp-notice,
+.k-video .k-vp-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: var(--komponents-radius-md, 10px);
+  background: rgb(9 12 25 / 82%);
+  padding: 8px 14px;
+  color: white;
+}
+.k-vp-notice[role='alert'] {
+  z-index: 1;
+}
+.k-vp-notice[role='status'] {
+  pointer-events: none;
+}
+.k-video .k-vp-action {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  outline-offset: -2px;
+}
+.k-video .k-vp-action:enabled:hover,
+.k-video .k-vp-action[aria-expanded='true'] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+.k-video .k-vp-action:focus-visible {
+  outline: 2px solid currentColor;
+}
+.k-video .k-vp-center {
+  z-index: 1;
+  height: 58px;
+  width: 58px;
+  color: var(--komponents-primary-foreground);
+  background: var(--komponents-primary);
+  border: 1px solid rgb(255 255 255 / 36%);
+  box-shadow: 0 8px 24px rgb(7 10 26 / 26%);
+}
+.k-video .k-vp-center:enabled:hover {
+  background: var(--komponents-primary-hover);
+}
+.k-video .k-vp-center svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+}
+.k-vp-bar {
+  padding: 0 12px 8px;
+  direction: ltr;
+}
+.k-video[data-controls='overlay'] .k-vp-bar {
+  position: absolute;
+  inset: auto 0 0;
+  background: linear-gradient(transparent, rgb(3 5 14 / 76%) 45%, rgb(3 5 14 / 90%));
+  padding-top: 14px;
+  color: white;
+}
+.k-video[data-idle]:not(:has(:focus-visible)) :is(.k-vp-bar, .k-vp-title) {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Native WebVTT cues would otherwise sit underneath the transport controls. */
+.k-video[data-controls='overlay']:not([data-idle]) video::-webkit-media-text-track-container,
+.k-video[data-controls='overlay']:has(:focus-visible) video::-webkit-media-text-track-container {
+  transform: translateY(-74px);
+}
+.k-video[data-idle] .k-vp-surface {
+  cursor: none;
+}
+.k-vp-row,
+.k-vp-wide,
+.k-vp-small,
+.k-vp-settings header {
+  display: flex;
+  align-items: center;
+}
+.k-vp-time {
+  flex: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+.k-vp-time span {
+  opacity: 0.8;
+}
+.k-vp-timeline {
+  position: relative;
+  margin: 0 6px;
+}
+.k-vp-range {
+  --k-track: color-mix(in srgb, currentColor 24%, transparent);
+  --k-buffer: color-mix(in srgb, currentColor 48%, transparent);
+  appearance: none;
+  vertical-align: middle;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 78px;
+  height: 24px;
+  min-width: 0;
+  cursor: pointer;
+  color: inherit;
+  background: linear-gradient(
+      to right,
+      var(--k-video-color) 0 var(--k-played),
+      var(--k-buffer) var(--k-played) var(--k-buffered, 0%),
+      var(--k-track) var(--k-buffered, 0%) 100%
+    )
+    center / 100% 4px no-repeat;
+}
+.k-vp-range::-webkit-slider-thumb {
+  appearance: none;
+  height: 12px;
+  width: 12px;
+  background: var(--k-video-color);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.k-vp-range::-moz-range-thumb {
+  height: 9px;
+  width: 9px;
+  background: var(--k-video-color);
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.k-vp-timeline input {
+  width: 100%;
+  display: block;
+}
+.k-vp-tip {
+  position: absolute;
+  bottom: 100%;
+  transform: translateX(-50%);
+  padding: 4px 8px;
+  border-radius: var(--komponents-radius-sm, 6px);
+  color: var(--komponents-primary-foreground);
+  background: var(--komponents-primary);
+  font-size: 12px;
+  pointer-events: none;
+}
+.k-vp-settings {
+  position: absolute;
+  inset: auto 8px 8px auto;
+  z-index: 2;
+  box-sizing: border-box;
+  width: min(284px, 100% - 16px);
+  max-height: calc(100% - 16px);
+  background: var(--komponents-card);
+  color: var(--komponents-foreground);
+  border: 1px solid var(--komponents-border);
+  border-radius: var(--komponents-radius-md, 10px);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 18%);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px 12px;
+}
+.k-vp-settings header {
+  position: sticky;
+  top: 0;
+  background: inherit;
+  font-weight: 600;
+  justify-content: space-between;
+}
+.k-vp-settings label {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+}
+.k-vp-settings .k-select,
+.k-vp-settings input {
+  font-size: 13px;
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding-inline: 6px;
+  gap: 4px;
+}
+.k-vp-small {
+  display: none;
+}
+@container k-video (max-width: 555px) {
+  .k-vp-wide {
+    display: none;
+  }
+  .k-vp-small {
+    display: flex;
+    justify-content: space-between;
+  }
+  .k-video .k-vp-action {
+    width: 36px;
+    height: 36px;
+  }
+  .k-vp-bar {
+    padding: 0 5px 4px;
+  }
+  .k-vp-time {
+    padding: 0 3px;
+  }
+  .k-vp-title {
+    font-size: 13px;
+    padding: 9px 12px 16px;
+  }
+  .k-video .k-vp-center {
+    width: 44px;
+    height: 44px;
+  }
+  .k-video[data-controls='overlay'] .k-vp-center {
+    top: 40%;
+  }
+  .k-vp-notice {
+    font-size: 12px;
+    max-width: 95%;
+    padding: 4px 8px;
+  }
+}
+@container k-video (min-width: 420px) and (max-width: 555px) {
+  .k-vp-row .k-vp-wide:not(.k-vp-volume) {
+    display: flex;
+  }
+  .k-vp-small .k-vp-action {
+    display: none;
+  }
+  .k-vp-time span {
+    display: none;
+  }
+}
+@container k-video (max-width: 300px) {
+  .k-vp-time span,
+  .k-vp-title {
+    display: none;
+  }
+  .k-video[data-controls='overlay'] .k-vp-center {
+    top: 30%;
+  }
+  .k-vp-row {
+    justify-content: space-around;
+  }
+  .k-vp-time {
+    font-size: 11px;
+  }
+}
+@container k-video (max-width: 215px) {
+  .k-vp-time {
+    display: none;
+  }
+  .k-vp-row {
+    flex-wrap: wrap;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .k-video[data-k-motion] .k-vp-bar,
+  .k-video[data-k-motion] .k-vp-title {
+    transition: opacity var(--k-duration, 180ms);
+  }
+}

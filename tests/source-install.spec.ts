@@ -64,3 +64,28 @@ test('hyphenated sibling imports are portable and scoped', () => {
   expect(existsSync(file('input'))).toBe(false)
   expect(install.stdout).not.toContain('tiptap')
 })
+
+test('components install scoped styles while sharing one motion helper', () => {
+  const target = test.info().outputDir
+  writeFileSync(test.info().outputPath('package.json'), '{}')
+  const add = (...ids: string[]) =>
+    spawnSync(process.execPath, ['scripts/komponents.mjs', 'add', ...ids, '--cwd', target], {
+      encoding: 'utf8',
+    })
+  const file = (name: string) => join(target, 'src/components/ui', name)
+  const first = add('dialog')
+  expect(first.status).toBe(0)
+  expect(first.stdout).not.toContain('lucide-react')
+  const shared = readFileSync(file('komponents.css'), 'utf8')
+  expect(shared).not.toMatch(/\.k-rich|\.k-table-scroll|\.k-video\b/)
+  expect(shared).toContain("data-k-style='bloom'")
+  const next = add('video-player', 'table')
+  expect(next.status).toBe(0)
+  expect(next.stdout).toContain('lucide-react@')
+  expect(next.stdout).toContain('video-player.css')
+  expect(readFileSync(file('video-player.css'), 'utf8')).toContain('@container k-video')
+  expect(readFileSync(file('table.css'), 'utf8')).toContain('.k-table-scroll')
+  expect(readFileSync(file('komponents.css'), 'utf8')).toBe(shared)
+  expect(readFileSync(file('video-player.tsx'), 'utf8')).toContain("from './komponents-motion'")
+  expect(add('video-player', 'table').stdout).toContain('Added 0 files')
+})

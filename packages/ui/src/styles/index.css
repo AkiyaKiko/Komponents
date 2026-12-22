@@ -2,6 +2,16 @@
 @import '@komponents/theme/index.css' layer(theme);
 
 @import './behavior.css';
+@import './motion.css';
+@import '../components/status-dot/status-dot.css';
+@import '../components/page-progress/page-progress.css';
+@import '../components/skeleton/skeleton.css';
+@import '../components/spinner/spinner.css';
+@import '../components/progress/progress.css';
+@import '../components/table/table.css';
+@import '../components/tabs/tabs.css';
+@import '../components/textarea/textarea.css';
+@import '../components/video-player/video-player.css';
 @import 'tailwindcss/utilities.css' layer(utilities) source(none);
 
 @source '../components';

@@ -1,0 +1,212 @@
+.k-data {
+  overflow: hidden;
+  box-shadow: var(--komponents-shadow-sm, var(--shadow-sm, none));
+  font-variant-numeric: tabular-nums;
+}
+.k-data * {
+  box-sizing: border-box;
+}
+.k-data-tools,
+.k-data-actions,
+.k-data-tools form,
+.k-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.k-data-tools {
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--komponents-border);
+  font-size: 13px;
+}
+.k-data-tools strong {
+  font-weight: 600;
+}
+.k-data-tools [role='status'] {
+  color: var(--komponents-muted-foreground);
+  font-size: 12px;
+}
+.k-data-actions {
+  margin-inline-start: auto;
+}
+.k-data button,
+.k-data input {
+  font: inherit;
+  color: inherit;
+}
+.k-data button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-align: start;
+  padding: 0;
+}
+.k-data-tools button,
+.k-data input:not([type='checkbox']) {
+  padding: 6px 9px;
+  border: 1px solid var(--komponents-field-border);
+  border-radius: var(--komponents-radius-sm, 6px);
+  background: var(--komponents-card);
+  min-height: 30px;
+}
+.k-data input:not([type='checkbox']) {
+  min-width: 0;
+  width: 100%;
+  font-size: 13px;
+}
+.k-data-tools form input:not([type='checkbox']) {
+  width: 116px;
+}
+.k-data-tools button:hover,
+.k-data button[aria-pressed='true'],
+.k-data .k-sort:hover {
+  color: var(--komponents-accent-foreground);
+  background: var(--komponents-accent);
+  border-color: var(--komponents-ring);
+}
+.k-data button[data-danger] {
+  color: var(--komponents-danger);
+  background: var(--komponents-danger-subtle);
+}
+.k-data button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.k-data input[type='checkbox'] {
+  vertical-align: middle;
+  cursor: pointer;
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+}
+.k-data :is(input, button):focus-visible {
+  outline: 2px solid var(--komponents-ring);
+  outline-offset: 1px;
+}
+.k-table-scroll {
+  overflow: auto;
+  max-height: min(420px, 60vh);
+}
+.k-table-scroll table {
+  border-spacing: 0;
+  border-collapse: separate;
+  table-layout: auto;
+}
+.k-table-scroll thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.k-table-scroll :is(td, th) {
+  padding: 11px 13px;
+  border-bottom: 1px solid var(--komponents-border);
+  white-space: nowrap;
+}
+.k-data[data-compact='true'] :is(td, th) {
+  padding: 6px 9px;
+}
+.k-data[data-variant='grid'] :is(td, th):not(:last-child) {
+  border-inline-end: 1px solid var(--komponents-border);
+}
+.k-data[data-variant='striped'] tbody tr:nth-child(even) {
+  background: var(--komponents-muted);
+}
+.k-heading {
+  flex-wrap: nowrap;
+  min-width: 104px;
+  min-height: 24px;
+}
+.k-heading .k-sort {
+  color: var(--komponents-muted-foreground);
+  font-size: 16px;
+  width: 23px;
+  height: 24px;
+  text-align: center;
+  border-radius: 5px;
+  flex: none;
+}
+.k-heading .k-sort:hover,
+.k-data [aria-sort] .k-sort {
+  color: var(--komponents-primary);
+}
+.k-data input.k-filter {
+  margin-top: 8px;
+}
+.k-data .k-cell-value {
+  min-height: 22px;
+  width: 100%;
+  min-width: 48px;
+  max-width: 260px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: inherit;
+}
+.k-data .k-cell-value:hover {
+  color: var(--komponents-accent-foreground);
+}
+.k-data .k-selection,
+.k-data [data-picked='true'],
+.k-data [data-picked='true'] > td {
+  background: var(--komponents-accent);
+  color: var(--komponents-accent-foreground);
+}
+.k-data [data-highlight='true'],
+.k-data [data-picked='true'] > td[data-highlight='true'] {
+  background: var(--komponents-warning-subtle);
+  color: var(--komponents-warning);
+  font-weight: 600;
+}
+.k-data [data-strike='true'],
+.k-data [data-strike='true'] .k-cell-value {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+.k-data .k-empty {
+  padding: 36px;
+  text-align: center;
+  color: var(--komponents-muted-foreground);
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes k-remove-fade {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes k-remove-row {
+    to {
+      opacity: 0;
+      transform: scaleY(0);
+    }
+  }
+  @keyframes k-remove-col {
+    to {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+  }
+  @keyframes k-remove-slide {
+    to {
+      opacity: 0;
+      transform: translateX(-18px);
+    }
+  }
+  .k-data [data-remove] {
+    animation: k-remove-fade var(--k-remove) ease both;
+    transform-origin: center;
+  }
+  .k-data [data-remove='slide'] {
+    animation-name: k-remove-slide;
+  }
+  .k-data tr[data-remove='collapse'] {
+    animation-name: k-remove-row;
+  }
+  .k-data :is(td, th)[data-remove='collapse'] {
+    animation-name: k-remove-col;
+  }
+
+  /* Keep the table visible until the last staggered row starts leaving. */
+  .k-data[data-k-motion][data-k-hidden] {
+    animation-delay: var(--k-row-delay, 0ms);
+  }
+}
