@@ -14,6 +14,7 @@ const meta = {
   args: {
     variant: 'striped',
     compact: false,
+    pageSize: 0,
     sortable: true,
     filterable: true,
     editable: true,
@@ -48,3 +49,5 @@ export const Spreadsheet: Story = {
   args: { variant: 'grid', editTrigger: 'click', compact: true, deleteEffect: 'slide' },
 }
 export const Staggered: Story = { args: { motion: 'slide-up', stagger: 90 } }
+
+export const Paginated: StoryObj<typeof meta> = { args: { pageSize: 2 } }

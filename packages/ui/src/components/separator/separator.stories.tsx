@@ -3,7 +3,7 @@ import { SeparatorExample } from './separator.example'
 const meta = {
   title: 'Layout/Separator',
   component: SeparatorExample,
-  args: { orientation: 'horizontal', spacing: 16 },
+  args: { orientation: 'horizontal', spacing: 16, label: 'or' },
   argTypes: { orientation: { control: 'select', options: ['horizontal', 'vertical'] } },
   parameters: {
     docs: { description: { component: 'Divides related sections horizontally or vertically.' } },

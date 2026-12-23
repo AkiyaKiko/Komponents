@@ -2,6 +2,21 @@ import ts from 'typescript'
 
 // Demo inputs that exercise a callback, a JSX slot or a transformed value.
 const mappings = {
+  'image-preview': { images: 'caption' },
+  form: { fields: 'label', onSubmit: 'reject' },
+  'date-picker': { value: 'controlled', defaultValue: 'initial', onValueChange: 'controlled' },
+  calendar: { value: 'controlled', defaultValue: 'initial', onValueChange: 'controlled' },
+  drawer: { open: 'trigger', onOpenChange: 'trigger' },
+  'resizable-panels': { storageKey: 'persist' },
+  command: { commands: 'grouped' },
+  combobox: {
+    items: 'grouped',
+    loadOptions: 'asyncSearch',
+    renderOption: 'custom',
+    value: 'controlled',
+    defaultValue: 'initial',
+    onValueChange: 'controlled',
+  },
   'icon-button': { 'aria-label': 'label' },
   list: { href: 'interaction', onClick: 'interaction' },
   empty: { media: 'showMedia', icon: 'showIcon', action: 'showAction' },

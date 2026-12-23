@@ -2,9 +2,14 @@ import { Separator, SeparatorGroup } from './separator'
 import type { MotionProps } from '../../lib/motion'
 export function SeparatorExample({
   orientation = 'horizontal',
+  label = '',
   spacing = 16,
   ...options
-}: MotionProps & { orientation?: 'horizontal' | 'vertical'; spacing?: number } = {}) {
+}: MotionProps & {
+  orientation?: 'horizontal' | 'vertical'
+  label?: string
+  spacing?: number
+} = {}) {
   return (
     <SeparatorGroup
       {...options}
@@ -19,8 +24,9 @@ export function SeparatorExample({
     >
       Profile
       <Separator
+        label={label}
         orientation={orientation === 'vertical' ? 'vertical' : 'horizontal'}
-        style={orientation === 'vertical' ? { height: 28 } : undefined}
+        style={orientation === 'vertical' ? { height: label ? 100 : 28 } : undefined}
       />
       Account
     </SeparatorGroup>

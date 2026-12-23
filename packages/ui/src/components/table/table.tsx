@@ -1,4 +1,5 @@
 'use client'
+import { Button } from '../button/button.js'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { ComponentPropsWithRef as Props } from 'react'
 
@@ -89,6 +90,7 @@ export type DataTableProps = MotionProps &
     label?: string
     className?: string
     variant?: 'plain' | 'striped' | 'grid'
+    pageSize?: number
     compact?: boolean
     sortable?: boolean
     filterable?: boolean
@@ -159,6 +161,7 @@ export function DataTable({
   label = 'Data table',
   variant = 'striped',
   compact = false,
+  pageSize = 0,
   sortable = true,
   filterable = true,
   editable = true,
@@ -200,7 +203,7 @@ export function DataTable({
   const hasFilters = Object.values(filters).some(Boolean)
   const activeSort =
     sortable && columns.some((c) => c.id === sort?.id && c.sortable !== false) ? sort : null
-  const visible = useMemo(() => {
+  const filtered = useMemo(() => {
     const result = rows.filter(
       (row) =>
         !filterable ||
@@ -223,7 +226,13 @@ export function DataTable({
       )
     return result
   }, [rows, columns, filterable, filters, activeSort])
+  const [page, go] = useState(0)
+  const limit = Math.max(0, Math.floor(pageSize))
+  const pages = limit ? Math.max(1, Math.ceil(filtered.length / limit)) : 1
+  const current = Math.min(page, pages - 1)
+  const visible = limit ? filtered.slice(current * limit, (current + 1) * limit) : filtered
   function clear() {
+    go(0)
     setSelection(emptySelection)
     setBatch('')
     setEditing(null)
@@ -516,7 +525,9 @@ export function DataTable({
                       onChange={() =>
                         setSelection({
                           ...selection,
-                          rows: allSelected ? [] : visible.map((r) => r.id),
+                          rows: allSelected
+                            ? selection.rows.filter((id) => !visible.some((row) => row.id === id))
+                            : [...new Set([...selection.rows, ...visible.map((row) => row.id)])],
                         })
                       }
                     />
@@ -556,7 +567,8 @@ export function DataTable({
                         className="k-sort"
                         aria-label={'Sort by ' + col.label}
                         disabled={busy}
-                        onClick={() =>
+                        onClick={() => {
+                          go(0)
                           setSort(
                             activeSort?.id !== col.id
                               ? { id: col.id, descending: false }
@@ -564,7 +576,7 @@ export function DataTable({
                                 ? null
                                 : { id: col.id, descending: true },
                           )
-                        }
+                        }}
                       >
                         {activeSort?.id === col.id ? (activeSort.descending ? '↓' : '↑') : '↕'}
                       </button>
@@ -580,6 +592,7 @@ export function DataTable({
                       value={Object.hasOwn(filters, col.id) ? filters[col.id] : ''}
                       onChange={(e) => {
                         clear()
+                        go(0)
                         setFilters({ ...filters, [col.id]: e.target.value })
                       }}
                     />
@@ -623,6 +636,34 @@ export function DataTable({
         </Table>
         {!visible.length && <div className="k-empty">No rows to display</div>}
       </div>
+      {limit > 0 && (
+        <nav
+          aria-label="Table pages"
+          className="komponents flex items-center justify-end gap-3 p-2"
+        >
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            disabled={busy || !current}
+            onClick={() => go(current - 1)}
+          >
+            Previous
+          </Button>
+          <span aria-live="polite">
+            {current + 1} / {pages}
+          </span>
+          <Button
+            type="button"
+            size="sm"
+            variant="soft"
+            disabled={busy || current + 1 >= pages}
+            onClick={() => go(current + 1)}
+          >
+            Next
+          </Button>
+        </nav>
+      )}
     </div>
   )
 }

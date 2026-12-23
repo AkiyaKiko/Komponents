@@ -1,3 +1,23 @@
+import { Images as ImagePreviewIcon } from 'lucide-react'
+import { ImagePreviewExample } from '../../../../packages/ui/src/components/image-preview/image-preview.example'
+import { ClipboardList as FormIcon } from 'lucide-react'
+import { FormExample } from '../../../../packages/ui/src/components/form/form.example'
+import { CodeXml as CodeBlockIcon } from 'lucide-react'
+import { CodeBlockExample } from '../../../../packages/ui/src/components/code-block/code-block.example'
+import { Copy as CopyButtonIcon } from 'lucide-react'
+import { CopyButtonExample } from '../../../../packages/ui/src/components/copy-button/copy-button.example'
+import { CalendarCheck as DatePickerIcon } from 'lucide-react'
+import { DatePickerExample } from '../../../../packages/ui/src/components/date-picker/date-picker.example'
+import { CalendarDays as CalendarIcon } from 'lucide-react'
+import { CalendarExample } from '../../../../packages/ui/src/components/calendar/calendar.example'
+import { PanelBottom as DrawerIcon } from 'lucide-react'
+import { DrawerExample } from '../../../../packages/ui/src/components/drawer/drawer.example'
+import { Columns2 as ResizablePanelsIcon } from 'lucide-react'
+import { ResizablePanelsExample } from '../../../../packages/ui/src/components/resizable-panels/resizable-panels.example'
+import { Command as CommandIcon } from 'lucide-react'
+import { CommandExample } from '../../../../packages/ui/src/components/command/command.example'
+import { ListFilter as ComboboxIcon } from 'lucide-react'
+import { ComboboxExample } from '../../../../packages/ui/src/components/combobox/combobox.example'
 import { List as ListIcon, ListTree, FolderOpen } from 'lucide-react'
 import { StatusDotExample } from '../../../../packages/ui/src/components/status-dot/status-dot.example'
 import { ListExample } from '../../../../packages/ui/src/components/list/list.example'
@@ -105,7 +125,7 @@ function example(id: string) {
     '../../../../packages/ui/src/components/' + id + '/' + id + '.example.tsx'
   ]!.replace(/import type \{ [\w, ]+Props \} from .*\r?\n/g, '')
     .replace(/'\.\.\/([\w-]+)\/\1'/g, "'@/components/ui/$1'")
-    .replace(/Example\([^)]*\)/, 'Example()')
+    .replace(/Example\([\s\S]*?\)(?=\s*\{)/, 'Example()')
     .replace("'./" + id + "'", "'@/components/ui/" + id + "'")
     .trim()
 }
@@ -217,6 +237,292 @@ const listControls = {
   size: choice('Size', ['sm', 'md']),
 }
 export const extended: Entry[] = [
+  {
+    id: 'image-preview',
+    title: 'ImagePreview',
+    category: 'Media',
+    icon: ImagePreviewIcon,
+    description: 'Preview images in a dialog, zoom and navigate with arrow keys.',
+    controls: {
+      zoom: flag('Zoom controls'),
+      loop: flag('Wrap navigation'),
+      start: numeric('Initial image index', 0, 1),
+      caption: textField('First image description'),
+    },
+    defaults: { zoom: true, loop: true, start: 0, caption: 'Coast' },
+    preview: (props, options) => <ImagePreviewExample {...props} {...options} />,
+    code: (props) => usage('image-preview', props, ['zoom', 'loop', 'start', 'caption']),
+  },
+  {
+    id: 'form',
+    title: 'Form',
+    category: 'Forms',
+    icon: FormIcon,
+    description: 'Manage field values, validate input and announce errors before submission.',
+    controls: {
+      required: flag('Require email'),
+      live: flag('Validate as you type'),
+      label: textField('Field label'),
+      submitLabel: textField('Submit label'),
+      disabled: flag('Disabled'),
+      reject: flag('Simulate submission error'),
+    },
+    defaults: {
+      required: true,
+      live: true,
+      label: 'Email',
+      submitLabel: 'Subscribe',
+      disabled: false,
+      reject: false,
+    },
+    preview: (props, options) => <FormExample {...props} {...options} />,
+    code: (props) =>
+      usage('form', props, ['required', 'live', 'label', 'submitLabel', 'disabled', 'reject']),
+  },
+  {
+    id: 'code-block',
+    title: 'CodeBlock',
+    category: 'Data display',
+    icon: CodeBlockIcon,
+    description: 'Display source code with optional line numbers, wrapping and copying.',
+    controls: {
+      code: textField('Source code'),
+      language: textField('Language label'),
+      copy: flag('Copy action'),
+      numbers: flag('Line numbers'),
+      wrap: flag('Wrap long lines'),
+    },
+    defaults: {
+      code: 'const name = "Studio"\\nconsole.log(name)',
+      language: 'TypeScript',
+      copy: true,
+      numbers: true,
+      wrap: false,
+    },
+    preview: (props, options) => <CodeBlockExample {...props} {...options} />,
+    code: (props) => usage('code-block', props, ['code', 'language', 'copy', 'numbers', 'wrap']),
+  },
+  {
+    id: 'copy-button',
+    title: 'CopyButton',
+    category: 'Actions',
+    icon: CopyButtonIcon,
+    description: 'Copy text with accessible success and failure feedback.',
+    controls: {
+      text: textField('Clipboard text'),
+      label: textField('Button label'),
+      duration: numeric('Feedback time (ms)', 100, 5000),
+      disabled: flag('Disabled'),
+    },
+    defaults: { text: 'pnpm dev', label: 'Copy', duration: 1800, disabled: false },
+    preview: (props, options) => <CopyButtonExample {...props} {...options} />,
+    code: (props) => usage('copy-button', props, ['text', 'label', 'duration', 'disabled']),
+  },
+  {
+    id: 'date-picker',
+    title: 'DatePicker',
+    category: 'Forms',
+    icon: DatePickerIcon,
+    description: 'Choose a date from a popover and return focus to the trigger.',
+    controls: {
+      controlled: flag('Show controlled date'),
+      placeholder: textField('Placeholder'),
+      min: textField('Earliest date'),
+      max: textField('Latest date'),
+      monday: flag('Start on Monday'),
+      disabled: flag('Disabled'),
+      initial: textField('Initial date'),
+    },
+    defaults: {
+      controlled: false,
+      placeholder: 'Select date',
+      min: '',
+      max: '',
+      monday: true,
+      disabled: false,
+      initial: '',
+    },
+    preview: (props, options) => (
+      <DatePickerExample key={String(props.initial)} {...props} {...options} />
+    ),
+    code: (props) =>
+      usage('date-picker', props, [
+        'controlled',
+        'placeholder',
+        'min',
+        'max',
+        'monday',
+        'disabled',
+        'initial',
+      ]),
+  },
+  {
+    id: 'calendar',
+    title: 'Calendar',
+    category: 'Forms',
+    icon: CalendarIcon,
+    description: 'Select a local calendar date with arrow keys and configurable date limits.',
+    controls: {
+      controlled: flag('Show controlled date'),
+      initial: textField('Selected date (YYYY-MM-DD)'),
+      min: textField('Earliest date'),
+      max: textField('Latest date'),
+      monday: flag('Start on Monday'),
+    },
+    defaults: {
+      controlled: false,
+      initial: '2026-06-12',
+      min: '2026-01-01',
+      max: '2026-12-31',
+      monday: true,
+    },
+    preview: (props, options) => (
+      <CalendarExample key={String(props.initial)} {...props} {...options} />
+    ),
+    code: (props) => usage('calendar', props, ['controlled', 'initial', 'min', 'max', 'monday']),
+  },
+  {
+    id: 'drawer',
+    title: 'Drawer',
+    category: 'Overlays',
+    icon: DrawerIcon,
+    description: 'Open a mobile drawer and swipe its handle toward the edge to dismiss.',
+    controls: {
+      side: {
+        label: 'Edge',
+        description: 'Edge',
+        type: 'select',
+        options: ['bottom', 'left', 'right', 'top'],
+      },
+      swipe: flag('Swipe to dismiss'),
+      title: textField('Drawer title'),
+      trigger: textField('Trigger text'),
+      content: textField('Body'),
+    },
+    defaults: {
+      side: 'bottom',
+      swipe: true,
+      title: 'Filters',
+      trigger: 'Open drawer',
+      content: 'Choose filters for your workspace.',
+    },
+    preview: (props, options) => <DrawerExample {...props} {...options} />,
+    code: (props) => usage('drawer', props, ['side', 'swipe', 'title', 'trigger', 'content']),
+  },
+  {
+    id: 'resizable-panels',
+    title: 'ResizablePanels',
+    category: 'Layout',
+    icon: ResizablePanelsIcon,
+    description:
+      'Resize two panes with a pointer or arrow keys. Double-click the divider to collapse.',
+    controls: {
+      vertical: flag('Vertical split'),
+      initialSize: numeric('Initial size (%)', 0, 100),
+      minSize: numeric('Minimum (%)', 0, 100),
+      maxSize: numeric('Maximum (%)', 0, 100),
+      collapsible: flag('Collapsible first pane'),
+      persist: flag('Remember layout'),
+      first: textField('First pane'),
+      second: textField('Second pane'),
+    },
+    defaults: {
+      vertical: false,
+      initialSize: 40,
+      minSize: 15,
+      maxSize: 80,
+      collapsible: true,
+      persist: false,
+      first: 'Files',
+      second: 'Editor',
+    },
+    preview: (props, options) => <ResizablePanelsExample {...props} {...options} />,
+    code: (props) =>
+      usage('resizable-panels', props, [
+        'vertical',
+        'initialSize',
+        'minSize',
+        'maxSize',
+        'collapsible',
+        'persist',
+        'first',
+        'second',
+      ]),
+  },
+  {
+    id: 'command',
+    title: 'Command',
+    category: 'Navigation',
+    icon: CommandIcon,
+    description: 'Find and run grouped commands inline or inside a dialog.',
+    controls: {
+      dialog: flag('Open in Dialog'),
+      grouped: flag('Show command groups'),
+      shortcuts: flag('Enable shortcuts'),
+      emptyText: textField('Empty message'),
+      placeholder: textField('Placeholder'),
+    },
+    defaults: {
+      dialog: true,
+      grouped: true,
+      shortcuts: true,
+      emptyText: 'No matching commands',
+      placeholder: 'Search commands',
+    },
+    preview: (props, options) => <CommandExample {...props} {...options} />,
+    code: (props) =>
+      usage('command', props, ['dialog', 'grouped', 'shortcuts', 'emptyText', 'placeholder']),
+  },
+  {
+    id: 'combobox',
+    title: 'Combobox',
+    category: 'Forms',
+    icon: ComboboxIcon,
+    description: 'Search grouped suggestions, select one or more values and remove tags.',
+    controls: {
+      inline: flag('Always show results'),
+      emptyText: textField('Empty message'),
+      multiple: flag('Allow multiple selections'),
+      grouped: flag('Group suggestions'),
+      asyncSearch: flag('Simulate remote search'),
+      custom: flag('Show option initials'),
+      placeholder: textField('Placeholder'),
+      disabled: flag('Disabled'),
+      delay: numeric('Search delay (ms)', 0, 1500),
+      initial: flag('Preselect Paris'),
+      controlled: flag('Show controlled values'),
+    },
+    defaults: {
+      inline: false,
+      emptyText: 'No results',
+      multiple: true,
+      grouped: true,
+      asyncSearch: false,
+      custom: true,
+      placeholder: 'Find a city',
+      disabled: false,
+      delay: 200,
+      initial: true,
+      controlled: false,
+    },
+    preview: (props, options) => (
+      <ComboboxExample key={String(props.initial)} {...props} {...options} />
+    ),
+    code: (props) =>
+      usage('combobox', props, [
+        'inline',
+        'emptyText',
+        'multiple',
+        'grouped',
+        'asyncSearch',
+        'custom',
+        'placeholder',
+        'disabled',
+        'delay',
+        'initial',
+        'controlled',
+      ]),
+  },
   {
     id: 'status-dot',
     title: 'StatusDot',
@@ -491,11 +797,12 @@ export const extended: Entry[] = [
     description: 'Divides related sections horizontally or vertically.',
     controls: {
       orientation: choice('Orientation', ['horizontal', 'vertical']),
+      label: textField('Divider text'),
       spacing: numeric('Spacing (px)', 0, 40),
     },
-    defaults: { orientation: 'horizontal', spacing: 16 },
+    defaults: { orientation: 'horizontal', label: '', spacing: 16 },
     preview: (props, options) => <SeparatorExample {...props} {...options} />,
-    code: (props) => usage('separator', props, ['orientation', 'spacing']),
+    code: (props) => usage('separator', props, ['orientation', 'spacing', 'label']),
   },
   {
     id: 'skeleton',
@@ -1076,6 +1383,7 @@ export const extended: Entry[] = [
       label: textField('Table title'),
       variant: choice('Style', ['plain', 'striped', 'grid']),
       compact: flag('Compact rows'),
+      pageSize: numeric('Rows per page (0 disables pagination)', 0, 50),
       sortable: flag('Column sorting'),
       filterable: flag('Column filters'),
       editable: flag('Editable cells'),
@@ -1095,6 +1403,7 @@ export const extended: Entry[] = [
       label: 'Projects',
       variant: 'striped',
       compact: false,
+      pageSize: 0,
       sortable: true,
       filterable: true,
       editable: true,
