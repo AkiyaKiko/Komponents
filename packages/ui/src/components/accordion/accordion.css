@@ -1,0 +1,5 @@
+@media screen and (prefers-reduced-motion: no-preference) {
+  .k-accordion[data-k-motion] .k-accordion-caret {
+    transition: rotate var(--k-duration) ease;
+  }
+}

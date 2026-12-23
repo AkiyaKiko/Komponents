@@ -1,0 +1,20 @@
+/* The package sets its own utility scale. Source installs opt into these
+   overrides only for Komponents elements in the two non-default designs. */
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.rounded-sm {
+  border-radius: var(--k-radius-sm);
+}
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.rounded-md {
+  border-radius: var(--k-radius-md);
+}
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.rounded-lg {
+  border-radius: var(--k-radius-lg);
+}
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.shadow-sm {
+  box-shadow: var(--k-shadow-sm);
+}
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.shadow-md {
+  box-shadow: var(--k-shadow-md);
+}
+:is([data-k-style='grid'], [data-k-style='bloom']) .k-ui.font-sans {
+  font-family: var(--k-font);
+}

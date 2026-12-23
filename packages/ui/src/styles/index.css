@@ -3,6 +3,14 @@
 
 @import './behavior.css';
 @import './motion.css';
+@import '../components/accordion/accordion.css';
+@import '../components/button-group/button-group.css';
+@import '../components/label/label.css';
+@import '../components/badge/badge.css';
+@import '../components/checkbox/checkbox.css';
+@import '../components/scroll-area/scroll-area.css';
+@import '../components/select/select.css';
+@import '../components/toggle-group/toggle-group.css';
 @import '../components/status-dot/status-dot.css';
 @import '../components/page-progress/page-progress.css';
 @import '../components/skeleton/skeleton.css';

@@ -1,0 +1,99 @@
+.k-select option {
+  background: var(--komponents-card);
+  color: var(--komponents-foreground);
+}
+@supports (appearance: base-select) {
+  select.k-select,
+  select.k-select::picker(select) {
+    appearance: base-select;
+  }
+  .k-select::picker(select) {
+    margin-block: 5px;
+    padding: 5px;
+    border: 1px solid var(--komponents-border);
+    border-radius: var(--komponents-radius-md, 10px);
+    background: var(--komponents-card);
+    color: var(--komponents-foreground);
+    box-shadow: 0 8px 24px rgb(18 20 45 / 12%);
+    max-height: min(18rem, 45dvh);
+    scrollbar-width: thin;
+    scrollbar-color: var(--komponents-scroll-thumb) transparent;
+  }
+  .k-select option {
+    padding: 9px 12px;
+    border-radius: var(--komponents-radius-sm, 6px);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font: inherit;
+  }
+  .k-select option:checked {
+    font-weight: 600;
+    color: var(--komponents-accent-foreground);
+  }
+  .k-select option:is(:hover, :focus-visible) {
+    background: var(--komponents-accent);
+    color: var(--komponents-accent-foreground);
+    outline: none;
+  }
+  .k-select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+  }
+  .k-select::picker-icon {
+    color: var(--komponents-muted-foreground);
+  }
+}
+
+@supports (appearance: base-select) and selector(select:open) {
+  select.k-picker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 0 14px;
+    line-height: 1.25;
+  }
+  select.k-picker::picker-icon {
+    content: '';
+    display: block;
+    width: 7px;
+    height: 7px;
+    border: solid var(--komponents-muted-foreground);
+    border-width: 0 1.6px 1.6px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  select.k-picker:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+  select.k-picker:open {
+    border-color: var(--komponents-ring);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (appearance: base-select) and selector(select:open) {
+    .k-picker::picker-icon {
+      transition: transform 180ms ease;
+    }
+    .k-picker::picker(select) {
+      opacity: 0;
+      translate: 0 -5px;
+      transition:
+        opacity 0.16s,
+        translate 0.16s,
+        display 0.16s allow-discrete,
+        overlay 0.16s allow-discrete;
+    }
+    .k-picker:open::picker(select) {
+      opacity: 1;
+      translate: 0 0;
+    }
+    @starting-style {
+      .k-picker:open::picker(select) {
+        opacity: 0;
+        translate: 0 -5px;
+      }
+    }
+  }
+}

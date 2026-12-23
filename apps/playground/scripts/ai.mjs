@@ -110,7 +110,13 @@ const design = [
   fence('json', JSON.stringify(tokens, null, 2)),
 ].join('\n\n')
 const shared = [
-  '# Shared types',
+  '# Shared types and registry resources',
+  'The shadcn CLI resolves registryDependencies and rewrites registry imports using the aliases in components.json. Use the project’s existing cn utility. Shared resources install once. Component-specific CSS travels in each item’s css field.',
+  data('r/registry.json')
+    .items.filter((item) => item.type !== 'registry:ui')
+    .map((item) => '- ' + link(item.name, 'r/' + item.name + '.json') + ' — ' + item.description)
+    .join('\n'),
+  '## Motion and layout',
   'Motion and layout options apply only to components whose signatures use them. Omit motion for custom transitions. Button hover and click effects can also be selected separately.',
   fence('ts', read('packages/ui/dist/lib/motion.d.ts')),
 ].join('\n\n')

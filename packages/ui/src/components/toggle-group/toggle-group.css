@@ -1,0 +1,12 @@
+.k-toggle-item {
+  isolation: isolate;
+}
+.k-toggle-item[data-state='on']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: var(--komponents-card);
+  box-shadow: var(--komponents-shadow-sm, var(--shadow-sm, none));
+}

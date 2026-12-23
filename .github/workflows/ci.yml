@@ -24,7 +24,9 @@ jobs:
       - name: Assemble static site
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: |
-          test -f apps/playground/dist/r/button.json
+          for item in registry index button komponents-theme komponents-styles komponents-motion komponents-animations; do
+            test -s "apps/playground/dist/r/$item.json"
+          done
           test -s apps/playground/dist/llms.txt
           test -s apps/playground/dist/llms-full.txt
           test -s apps/playground/dist/ai/index.json

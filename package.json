@@ -9,7 +9,9 @@
   },
   "scripts": {
     "ui": "node scripts/komponents.mjs",
-    "registry": "pnpm ui registry",
+    "prepare": "node scripts/komponents.mjs prepare",
+    "registry:prepare": "node scripts/komponents.mjs prepare",
+    "registry": "node scripts/komponents.mjs registry",
     "dev": "pnpm playground",
     "playground": "turbo run dev --filter=@komponents/playground",
     "storybook": "turbo run dev --filter=@komponents/storybook",
@@ -32,6 +34,7 @@
     "eslint": "catalog:",
     "postcss": "8.5.35",
     "prettier": "^3.10.3",
+    "shadcn": "4.24.1",
     "turbo": "^2.11.14",
     "typescript": "catalog:"
   }

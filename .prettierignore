@@ -8,3 +8,9 @@ pnpm-lock.yaml
 
 apps/playground/public/ai/
 apps/playground/public/llms*.txt
+
+registry/default/registry.json
+registry/default/*/registry.json
+registry/default/*/ui/
+registry/default/*/lib/
+public/r/

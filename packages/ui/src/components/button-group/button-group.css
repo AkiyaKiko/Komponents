@@ -1,0 +1,27 @@
+.k-button-group > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--komponents-radius-sm, 6px);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--komponents-muted-foreground);
+}
+.k-button-group > label:hover {
+  background: var(--komponents-muted);
+}
+.k-button-group > label:has(:checked) {
+  background: var(--komponents-accent);
+  color: var(--komponents-accent-foreground);
+}
+.k-button-group input[type='radio'] {
+  border-radius: 50%;
+}
+.k-button-group input[type='radio']:checked::after {
+  content: '';
+  background: currentColor;
+  border-radius: 50%;
+  width: 7px;
+  height: 7px;
+}

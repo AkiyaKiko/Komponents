@@ -1,0 +1,6 @@
+.k-check-symbol::before {
+  content: '✓';
+}
+[data-state='indeterminate'] > .k-check-symbol::before {
+  content: '−';
+}

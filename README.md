@@ -32,7 +32,14 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 
 For other components, open the [Playground](https://akiyakiko.github.io/Komponents/), choose **Install**, and copy the command. Browse [Storybook](https://akiyakiko.github.io/Komponents/storybook/) for more examples.
 
-Each component points to its prerequisites through `registryDependencies`. The CLI resolves sibling components, tokens, shared CSS and motion helpers. Styles specific to a table, editor or [video player](https://akiyakiko.github.io/Komponents/#video-player) arrive with that component. When upgrading a customized installation, review existing files and CSS before replacing anything.
+For repeated installs, register a project alias once and use it with `add`.
+
+```sh
+pnpm dlx shadcn@latest registry add "@komponents=https://akiyakiko.github.io/Komponents/r/{name}.json"
+pnpm dlx shadcn@latest add @komponents/button
+```
+
+The CLI uses your project’s aliases and `cn` helper. It resolves shared tokens, CSS, animations, motion helpers and sibling components through `registryDependencies`. Each component carries its own extra styles. Review local edits before replacing files or CSS.
 
 ## Design foundations
 
@@ -82,6 +89,8 @@ Use Node.js 26 and the pnpm version pinned in `package.json`.
 pnpm install --frozen-lockfile
 pnpm dev
 ```
+
+Run `pnpm registry` to prepare the [registry source tree](./registry/README.md) and build the static files with `shadcn build`. The entry point is [registry.json](./registry.json).
 
 For a self-hosted registry, generate absolute dependency URLs with `pnpm ui registry --base https://example.com/r/ --out-dir ./dist/r`. Serve that directory at the same URL. The [manifest](https://akiyakiko.github.io/Komponents/r/registry.json) describes all items. The [ID list](https://akiyakiko.github.io/Komponents/r/index.json) contains components only.
 

@@ -3,7 +3,7 @@ import { CodeXml, Download, X } from 'lucide-react'
 import type { Entry } from '../../registry/types'
 import { CodePanel } from './CodePanel'
 
-type Source = { path: string; content: string }
+type Source = { path: string; target?: string; content: string }
 type RegistryItem = {
   files?: Source[]
   registryDependencies?: string[]
@@ -18,7 +18,13 @@ async function sources(id: string, seen = new Set<string>()): Promise<Source[]> 
   const response = await fetch(new URL('r/' + id + '.json', document.baseURI))
   if (!response.ok) throw Error('Missing source for ' + id)
   const item: RegistryItem = await response.json()
-  const files = [...(item.files ?? [])]
+  // Show the paths produced with the default shadcn aliases, including sibling imports.
+  const files = (item.files ?? []).map(({ path, target, content }) => ({
+    path: (target ?? path).split('/').at(-1) ?? path,
+    content: content
+      .replace(/@\/registry\/[^/]+\/[\w-]+\/ui\//g, '@/components/ui/')
+      .replace(/@\/registry\/[^/]+\/[\w-]+\/lib\//g, '@/lib/'),
+  }))
   if (item.css || item.cssVars)
     files.push({
       path: id + '.json',
@@ -89,14 +95,15 @@ export function Install({ entry, inline = false }: { entry: Entry; inline?: bool
         {install}
         <p>
           Run this command from your shadcn project while the registry is online. Edit the installed
-          file in your UI folder. The CLI resolves shared dependencies once. Set{' '}
-          <code>data-k-style</code> on the HTML root to studio, grid or bloom.
+          file in your UI folder. The preview uses the default aliases. The CLI follows your project
+          aliases and installs shared styles and helpers once. Set <code>data-k-style</code> on the
+          HTML root to studio, grid or bloom.
         </p>
         {files.length ? (
           files.map((file) => (
             <CodePanel
               key={file.path}
-              title={file.path.replace(/^ui\//, '')}
+              title={file.path}
               code={file.content}
               language={
                 file.path.endsWith('.tsx') ? 'TSX' : file.path.endsWith('.json') ? 'JSON' : 'TS'

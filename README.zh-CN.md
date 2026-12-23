@@ -32,7 +32,14 @@ pnpm dlx shadcn@latest add https://akiyakiko.github.io/Komponents/r/button.json
 
 其他组件可以在 [Playground](https://akiyakiko.github.io/Komponents/) 里点 **Install** 复制安装命令。更多示例见 [Storybook](https://akiyakiko.github.io/Komponents/storybook/)。
 
-每个组件通过 `registryDependencies` 声明依赖，CLI 自动解析子组件、主题令牌、公共 CSS 和动效工具。表格、富文本编辑器和[视频播放器](https://akiyakiko.github.io/Komponents/#video-player)等组件的专用样式随组件按需安装。升级时请先检查已有源码和样式，保留本地修改。
+经常安装组件的话，可以在项目里注册一次别名，以后直接用 `@komponents/组件名` 安装。
+
+```sh
+pnpm dlx shadcn@latest registry add "@komponents=https://akiyakiko.github.io/Komponents/r/{name}.json"
+pnpm dlx shadcn@latest add @komponents/button
+```
+
+CLI 复用项目的路径别名和 `cn` 工具，通过 `registryDependencies` 解析主题变量、公共 CSS、动画、动效工具和子组件。每个组件的专用样式随组件按需安装。升级时请先检查已有源码和样式，保留本地修改。
 
 ## 设计基础
 
@@ -77,6 +84,8 @@ document.documentElement.classList.toggle('dark', true)
 ## 本地开发
 
 使用 Node.js 26 和 `package.json` 指定的 pnpm 版本。
+
+运行 `pnpm registry` 会准备[分发源码目录](./registry/README.md)，再由 `shadcn build` 从根目录的 [registry.json](./registry.json) 构建静态文件。
 
 如需自行托管，运行 `pnpm ui registry --base https://example.com/r/ --out-dir ./dist/r`，把生成目录托管到对应地址。[分发清单](https://akiyakiko.github.io/Komponents/r/registry.json)包含所有条目，[ID 列表](https://akiyakiko.github.io/Komponents/r/index.json)仅包含组件。
 

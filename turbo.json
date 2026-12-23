@@ -2,6 +2,11 @@
   "$schema": "https://turborepo.com/schema.json",
   "globalDependencies": [
     "scripts/komponents.mjs",
+    "scripts/registry/**",
+    "registry.json",
+    "registry/default/descriptions.json",
+    "registry/default/*.mjs",
+    "registry/default/*/*.css",
     "README.md",
     "README.zh-CN.md",
     "eslint.config.js",

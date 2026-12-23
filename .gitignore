@@ -34,3 +34,10 @@ coverage
 
 /apps/playground/public/ai/
 /apps/playground/public/llms*.txt
+
+# shadcn build inputs materialized from the workspace by pnpm registry:prepare
+/registry/default/registry.json
+/registry/default/*/registry.json
+/registry/default/*/ui/
+/registry/default/*/lib/
+/public/r/

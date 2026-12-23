@@ -79,6 +79,12 @@ test('components install scoped styles while sharing one motion helper', () => {
   const shared = readFileSync(file('komponents.css'), 'utf8')
   expect(shared).not.toMatch(/\.k-rich|\.k-table-scroll|\.k-video\b/)
   expect(shared).toContain("data-k-style='bloom'")
+  expect(shared).toContain('@import "./komponents-animations.css"')
+  expect(shared).not.toContain('@keyframes k-enter')
+  expect(readFileSync(file('komponents-animations.css'), 'utf8')).toContain('@keyframes k-enter')
+  expect(existsSync(file('select.css'))).toBe(false)
+  expect(add('select').status).toBe(0)
+  expect(readFileSync(file('select.css'), 'utf8')).toContain('@starting-style')
   const next = add('video-player', 'table')
   expect(next.status).toBe(0)
   expect(next.stdout).toContain('lucide-react@')
@@ -88,4 +94,33 @@ test('components install scoped styles while sharing one motion helper', () => {
   expect(readFileSync(file('komponents.css'), 'utf8')).toBe(shared)
   expect(readFileSync(file('video-player.tsx'), 'utf8')).toContain("from './komponents-motion'")
   expect(add('video-player', 'table').stdout).toContain('Added 0 files')
+})
+
+test('a self-hosted build rewrites every shared and sibling URL without changing the default registry', () => {
+  const folder = test.info().outputPath('r')
+  const base = 'https://example.org/components/r'
+  const original = readFileSync('registry/default/dialog/registry.json', 'utf8')
+  const result = spawnSync(
+    process.execPath,
+    ['scripts/komponents.mjs', 'registry', '--base', base, '--out-dir', folder],
+    { encoding: 'utf8' },
+  )
+  expect(result.status, result.stderr).toBe(0)
+  expect(readFileSync('registry/default/dialog/registry.json', 'utf8')).toBe(original)
+  const json = (id: string) => JSON.parse(readFileSync(join(folder, id + '.json'), 'utf8'))
+  const index: string[] = json('index')
+  expect(index).toContain('dialog')
+  expect(index).not.toContain('komponents-motion')
+  expect(json('dialog').registryDependencies).toContain(base + '/button.json')
+  for (const item of json('registry').items) {
+    const built = json(item.name)
+    expect(built.registryDependencies).toEqual(item.registryDependencies)
+    for (const url of item.registryDependencies ?? []) {
+      expect(url.startsWith(base + '/')).toBe(true)
+      expect(existsSync(join(folder, url.slice(base.length + 1)))).toBe(true)
+    }
+    for (const file of built.files ?? []) {
+      expect(file.content).toBe(readFileSync(file.path, 'utf8').replaceAll('\r\n', '\n'))
+    }
+  }
 })

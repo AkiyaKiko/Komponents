@@ -11,31 +11,6 @@
       background-color 0.18s,
       border-color 0.18s;
   }
-  @supports (appearance: base-select) and selector(select:open) {
-    .k-picker::picker-icon {
-      transition: transform 180ms ease;
-    }
-    .k-picker::picker(select) {
-      opacity: 0;
-      translate: 0 -5px;
-      transition:
-        opacity 0.16s,
-        translate 0.16s,
-        display 0.16s allow-discrete,
-        overlay 0.16s allow-discrete;
-    }
-    .k-picker:open::picker(select) {
-      opacity: 1;
-      translate: 0 0;
-    }
-    @starting-style {
-      .k-picker:open::picker(select) {
-        opacity: 0;
-        translate: 0 -5px;
-      }
-    }
-  }
-
   [data-k-hover] {
     transition:
       translate 0.18s ease,
@@ -98,9 +73,6 @@
       height: 0;
       padding-block: 0;
     }
-  }
-  .k-accordion[data-k-motion] .k-accordion-caret {
-    transition: rotate var(--k-duration) ease;
   }
   .k-fold[data-k-motion] {
     box-sizing: border-box;
@@ -209,12 +181,6 @@
   [data-k-presence][data-state='inactive'] {
     animation: var(--k-out-name) var(--k-duration) var(--k-out-easing) backwards;
     pointer-events: none;
-  }
-  .k-label[data-k-motion] > :is([role='switch'], [role='checkbox']) {
-    transition:
-      background-color var(--k-duration),
-      color var(--k-duration),
-      border-color var(--k-duration);
   }
   .k-label[data-k-motion] > [role='switch'] > [data-k-thumb],
   [data-k-motion] > [data-k-thumb] {

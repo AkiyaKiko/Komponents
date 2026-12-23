@@ -1,0 +1,43 @@
+.k-scroll-rail {
+  display: flex;
+  box-sizing: border-box;
+  touch-action: none;
+  user-select: none;
+  padding: 3px;
+}
+.k-scroll-rail[data-orientation='vertical'] {
+  width: 12px;
+}
+.k-scroll-rail[data-orientation='horizontal'] {
+  height: 12px;
+  flex-direction: column;
+}
+.k-scroll-handle {
+  position: relative;
+  flex: 1;
+  border-radius: 999px;
+  background: var(--komponents-scroll-thumb);
+}
+.k-scroll-handle::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+.k-scroll-rail:hover .k-scroll-handle {
+  background: var(--komponents-scroll-hover);
+}
+.k-scroll-rail:active .k-scroll-handle {
+  background: var(--komponents-scroll-active);
+}
+@media (forced-colors: active) {
+  .k-scroll-handle {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
+[data-k-axis='vertical'] > div:first-child {
+  display: block !important;
+  width: 100%;
+  overflow-wrap: anywhere;
+}

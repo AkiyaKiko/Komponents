@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "komponents",
+  "homepage": "https://akiyakiko.github.io/Komponents/",
+  "include": [
+    "registry/default/komponents-theme/registry.json",
+    "registry/default/komponents-styles/registry.json",
+    "registry/default/komponents-animations/registry.json",
+    "registry/default/komponents-motion/registry.json",
+    "registry/default/registry.json"
+  ]
+}
