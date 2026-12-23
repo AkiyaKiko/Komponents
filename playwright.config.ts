@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs'
 import { chromium, defineConfig } from '@playwright/test'
 
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+const webkit = process.env.PLAYWRIGHT_BROWSER === 'webkit'
 const useEdge =
   process.platform === 'win32' && !executablePath && !existsSync(chromium.executablePath())
 
@@ -10,8 +11,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     trace: 'retain-on-failure',
-    channel: useEdge ? 'msedge' : undefined,
-    launchOptions: { executablePath },
+    browserName: webkit ? 'webkit' : 'chromium',
+    channel: !webkit && useEdge ? 'msedge' : undefined,
+    launchOptions: webkit ? {} : { executablePath },
   },
   webServer: {
     command:

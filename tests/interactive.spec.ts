@@ -84,11 +84,62 @@ test('code copies without line numbers and images zoom and switch', async ({ pag
   await page.goto('/#image-preview')
   await preview.getByRole('img').click()
   const dialog = page.getByRole('dialog')
+  const photo = dialog.getByRole('img')
+  await expect(photo).toBeVisible()
+  const before = (await photo.boundingBox())!
+  const x = before.x + before.width * 0.35,
+    y = before.y + before.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.wheel(0, -100)
+  await expect(dialog).toContainText('122%')
+  await expect
+    .poll(async () => Math.abs((await photo.boundingBox())!.width - before.width * Math.exp(0.2)))
+    .toBeLessThan(0.8)
+  const enlarged = (await photo.boundingBox())!
+  expect(Math.abs(enlarged.x + enlarged.width * 0.35 - x)).toBeLessThan(2)
+  await page.mouse.down()
+  await page.mouse.move(x + 45, y)
+  await page.mouse.up()
+  await expect(dialog).toBeVisible()
+  expect((await photo.boundingBox())!.x - enlarged.x).toBeCloseTo(45, 0)
+  await page.mouse.wheel(0, 100)
+  await expect(dialog).toContainText('100%')
+  await expect
+    .poll(async () => Math.abs((await photo.boundingBox())!.width - before.width))
+    .toBeLessThan(0.1)
   await dialog.getByLabel('Zoom in').click()
   await expect(dialog).toContainText('150%')
-  await dialog.getByText('Next').click()
+  await dialog.getByRole('button', { name: 'Next' }).click()
   await expect(dialog).toContainText('Mountain lake')
   await expect(dialog).toContainText('100%')
+  await page.keyboard.press('ArrowLeft')
+  await expect(dialog).toContainText('Coast')
+  await page.keyboard.press('ArrowRight')
+  await expect(dialog).toContainText('Mountain lake')
+  for (const size of [
+    { width: 1280, height: 720 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(size)
+    await expect.poll(() => dialog.boundingBox()).toEqual({ x: 0, y: 0, ...size })
+    const close = (await dialog.getByRole('button', { name: 'Close', exact: true }).boundingBox())!
+    expect(close.x).toBeGreaterThan(size.width - 80)
+    expect(close.y).toBeLessThan(40)
+    for (const name of ['Previous', 'Next']) {
+      const box = (await dialog.getByRole('button', { name }).boundingBox())!
+      expect(Math.abs(box.y + box.height / 2 - size.height / 2)).toBeLessThan(2)
+      expect(name === 'Previous' ? box.x : size.width - box.x - box.width).toBeLessThan(40)
+    }
+  }
+  await dialog.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(dialog).toBeHidden()
+  await expect(preview.getByRole('button', { name: 'Mountain lake' })).toBeFocused()
+  await preview.getByRole('img').click()
+  await page.mouse.click(80, 170)
+  await expect(dialog).toBeHidden()
+  await preview.getByRole('img').click()
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
 })
 
 test('pagination sorts all rows before paging and resets on filtering', async ({ page }) => {
@@ -135,10 +186,47 @@ test('a labeled divider switches orientation and the drawer handle dismisses on 
   await page.goto('/#drawer')
   await preview.getByText('Open drawer').click()
   const dialog = page.getByRole('dialog')
-  const box = (await dialog.locator('.cursor-grab').boundingBox())!
+  await dialog.locator('[data-drawer-handle]').click({ trial: true })
+  const box = (await dialog.locator('[data-drawer-handle]').boundingBox())!
   await page.mouse.move(box.x + box.width / 2, box.y + 4)
   await page.mouse.down()
   await page.mouse.move(box.x + box.width / 2, box.y + 75)
   await page.mouse.up()
   await expect(dialog).toBeHidden()
+})
+
+test('drawer follows each edge, snaps back and dismisses outward', async ({ page }) => {
+  await page.goto('/#drawer')
+  for (const side of ['top', 'bottom', 'left', 'right']) {
+    await page.getByLabel('Edge', { exact: true }).selectOption(side)
+    await page.getByTestId('preview').getByText('Open drawer').click()
+    const panel = page.getByRole('dialog')
+    await expect(panel).toHaveAttribute('data-edge', side)
+    const grip = panel.locator('[data-drawer-handle]')
+    const horizontal = side === 'left' || side === 'right'
+    const sign = side === 'left' || side === 'top' ? -1 : 1
+    const axis = horizontal ? 'x' : 'y'
+    await grip.click({ trial: true })
+    const start = (await panel.boundingBox())!
+    const b = (await grip.boundingBox())!
+    const x = b.x + b.width / 2,
+      y = b.y + b.height / 2
+    const drag = (offset: number) =>
+      page.mouse.move(x + (horizontal ? sign * offset : 0), y + (horizontal ? 0 : sign * offset))
+    await drag(0)
+    await page.mouse.down()
+    await drag(24)
+    await expect
+      .poll(async () => Math.round((await panel.boundingBox())![axis] - start[axis]))
+      .toBe(sign * 24)
+    await page.mouse.up()
+    await expect
+      .poll(async () => Math.round((await panel.boundingBox())![axis] - start[axis]))
+      .toBe(0)
+    await drag(0)
+    await page.mouse.down()
+    await drag(78)
+    await page.mouse.up()
+    await expect(panel).toBeHidden()
+  }
 })

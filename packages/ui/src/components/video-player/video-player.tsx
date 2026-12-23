@@ -60,7 +60,14 @@ export type VideoPlayerProps = MotionProps &
     rates?: readonly number[]
   }
 
-type MobileVideo = HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+type MobileVideo = HTMLVideoElement & {
+  webkitEnterFullscreen?: () => void
+  webkitExitFullscreen?: () => void
+  webkitDisplayingFullscreen?: boolean
+  webkitPresentationMode?: string
+  webkitSupportsPresentationMode?: (mode: string) => boolean
+  webkitSetPresentationMode?: (mode: string) => void
+}
 type Drag = {
   x: number
   y: number
@@ -236,10 +243,24 @@ export function VideoPlayer({
     seek(video.current!.currentTime + delta)
     tell((delta > 0 ? '+' : '') + delta + ' s')
   }
+  const [systemVolume, setSystemVolume] = useState(false)
   function volume(value: number) {
     const el = video.current!
-    el.volume = clamp(value)
+    const next = clamp(value)
+    if (!systemVolume) {
+      try {
+        el.volume = next
+      } catch {
+        /* Some devices only accept hardware volume changes. */
+      }
+    }
+    if (systemVolume || Math.abs(el.volume - next) > 0.001) {
+      setSystemVolume(true)
+      tell('Use device volume buttons')
+      return false
+    }
     el.muted = el.volume === 0
+    return true
   }
   function toggleMute() {
     const el = video.current!
@@ -266,9 +287,16 @@ export function VideoPlayer({
     if (!root.current || !video.current) return
     try {
       if (document.fullscreenElement === root.current) await document.exitFullscreen()
-      else if (document.fullscreenEnabled && root.current.requestFullscreen)
-        await root.current.requestFullscreen()
-      else video.current.webkitEnterFullscreen?.()
+      else if (video.current.webkitDisplayingFullscreen) video.current.webkitExitFullscreen?.()
+      else if (document.fullscreenEnabled && root.current.requestFullscreen) {
+        const el = video.current
+        try {
+          await root.current.requestFullscreen()
+        } catch {
+          if (el.webkitEnterFullscreen) el.webkitEnterFullscreen()
+          else tell('Fullscreen unavailable')
+        }
+      } else video.current.webkitEnterFullscreen?.()
     } catch {
       tell('Fullscreen unavailable')
     }
@@ -276,21 +304,31 @@ export function VideoPlayer({
   async function picture() {
     try {
       if (document.pictureInPictureElement === video.current) await document.exitPictureInPicture()
-      else await video.current!.requestPictureInPicture()
+      else if (document.pictureInPictureEnabled && video.current?.requestPictureInPicture)
+        await video.current.requestPictureInPicture()
+      else video.current?.webkitSetPresentationMode?.(pip ? 'inline' : 'picture-in-picture')
     } catch {
       tell('Picture-in-picture unavailable')
     }
   }
   useEffect(() => {
     const el = video.current!
-    el.volume = clamp(defaultVolume)
+    try {
+      el.volume = clamp(defaultVolume)
+      if (Math.abs(el.volume - clamp(defaultVolume)) > 0.001) setSystemVolume(true)
+    } catch {
+      setSystemVolume(true)
+    }
   }, [defaultVolume])
   useEffect(() => {
     const el = video.current!
     const sync = () => setMedia(readMedia(el))
     const display = () => {
-      setFull(document.fullscreenElement === root.current)
-      setPip(document.pictureInPictureElement === el)
+      setFull(document.fullscreenElement === root.current || !!el.webkitDisplayingFullscreen)
+      setPip(
+        document.pictureInPictureElement === el ||
+          el.webkitPresentationMode === 'picture-in-picture',
+      )
     }
     const syncTracks = () => {
       const list = captionTracks(el)
@@ -312,10 +350,22 @@ export function VideoPlayer({
       syncTracks()
       sync()
     }
-    setSupport({
-      pip: !!(document.pictureInPictureEnabled && el.requestPictureInPicture),
-      full: !!(document.fullscreenEnabled || el.webkitEnterFullscreen),
-    })
+    const support = () =>
+      setSupport({
+        pip: !!(
+          (document.pictureInPictureEnabled && el.requestPictureInPicture) ||
+          el.webkitSupportsPresentationMode?.('picture-in-picture')
+        ),
+        full: !!(document.fullscreenEnabled || el.webkitEnterFullscreen),
+      })
+    support()
+    el.addEventListener('loadedmetadata', support)
+    const safariEvents = [
+      'webkitbeginfullscreen',
+      'webkitendfullscreen',
+      'webkitpresentationmodechanged',
+    ]
+    safariEvents.forEach((event) => el.addEventListener(event, display))
     mediaEvents.forEach((event) => el.addEventListener(event, sync))
     const done = ['playing', 'canplay', 'pause', 'ended', 'error', 'emptied']
     done.forEach((event) => el.addEventListener(event, ready))
@@ -330,6 +380,8 @@ export function VideoPlayer({
     syncTracks()
     display()
     return () => {
+      el.removeEventListener('loadedmetadata', support)
+      safariEvents.forEach((event) => el.removeEventListener(event, display))
       mediaEvents.forEach((event) => el.removeEventListener(event, sync))
       done.forEach((event) => el.removeEventListener(event, ready))
       el.removeEventListener('waiting', waiting)
@@ -453,7 +505,7 @@ export function VideoPlayer({
       setBrightness(light)
       tell('Brightness ' + Math.round(light * 100) + '%')
     } else if (d.axis === 'y') {
-      volume(d.volume + dy / d.height)
+      if (!volume(d.volume + dy / d.height)) return
       tell('Volume ' + Math.round(video.current!.volume * 100) + '%')
     }
   }
@@ -470,9 +522,11 @@ export function VideoPlayer({
       return
     }
     const touch = e.pointerType !== 'mouse'
+    // Start playback while the touch still carries user activation.
+    if (touch && video.current?.paused) play()
     tapTimer.current = window.setTimeout(() => {
       tapTimer.current = undefined
-      if (!touch || video.current?.paused) toggle()
+      if (!touch) toggle()
     }, 245)
   }
   const progress = seekable ? (media.time / media.duration) * 100 : 0
@@ -500,7 +554,7 @@ export function VideoPlayer({
       {icon('Forward ' + interval + ' seconds', FastForward, () => skip(interval), !seekable)}
     </>
   )
-  const volumeSlider = (
+  const volumeSlider = !systemVolume && (
     <input
       type="range"
       className="k-vp-range"
@@ -526,6 +580,7 @@ export function VideoPlayer({
   return (
     <div
       ref={root}
+      data-fullscreen={full || undefined}
       role="region"
       aria-label={title || 'Video player'}
       className={cn(

@@ -60,5 +60,5 @@
   "copy-button": "Copy text with accessible success and failure feedback.",
   "code-block": "Display source code with optional line numbers, wrapping and copying.",
   "form": "Manage field values, validate input and announce errors before submission.",
-  "image-preview": "Preview images in a dialog, zoom and navigate with arrow keys."
+  "image-preview": "Scroll to zoom and drag the enlarged image to pan. Use arrow keys to switch images and Escape to close."
 }

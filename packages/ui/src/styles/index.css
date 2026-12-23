@@ -3,6 +3,7 @@
 
 @import './behavior.css';
 @import './motion.css';
+@import '../components/drawer/drawer.css';
 @import '../components/accordion/accordion.css';
 @import '../components/button-group/button-group.css';
 @import '../components/label/label.css';

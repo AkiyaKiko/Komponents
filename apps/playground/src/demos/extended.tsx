@@ -242,7 +242,8 @@ export const extended: Entry[] = [
     title: 'ImagePreview',
     category: 'Media',
     icon: ImagePreviewIcon,
-    description: 'Preview images in a dialog, zoom and navigate with arrow keys.',
+    description:
+      'Scroll to zoom and drag the enlarged image to pan. Use arrow keys to switch images and Escape to close.',
     controls: {
       zoom: flag('Zoom controls'),
       loop: flag('Wrap navigation'),

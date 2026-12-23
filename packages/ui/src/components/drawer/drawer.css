@@ -1,0 +1,48 @@
+.k-drawer[data-edge='top'] {
+  --drawer-edge: 0 -100%;
+}
+.k-drawer[data-edge='bottom'] {
+  --drawer-edge: 0 100%;
+}
+.k-drawer[data-edge='left'] {
+  --drawer-edge: -100% 0;
+}
+.k-drawer[data-edge='right'] {
+  --drawer-edge: 100% 0;
+}
+.k-drawer {
+  translate: var(--drawer-offset, 0 0);
+  grid-template-rows: auto minmax(0, auto) auto;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @keyframes k-drawer-in {
+    from {
+      translate: var(--drawer-edge);
+    }
+    to {
+      translate: 0 0;
+    }
+  }
+  @keyframes k-drawer-out {
+    from {
+      translate: var(--drawer-release, 0 0);
+    }
+    to {
+      translate: var(--drawer-edge);
+    }
+  }
+  .k-drawer[data-k-motion][data-state='open']:not([data-dragging]) {
+    animation: none;
+    transition: translate 180ms ease-out;
+  }
+  .k-drawer[data-k-motion][data-state='open']:not([data-touched]) {
+    animation: k-drawer-in var(--k-duration) ease-out;
+  }
+  .k-drawer[data-k-motion][data-state='closed'] {
+    animation: k-drawer-out var(--k-duration) ease-in forwards;
+  }
+  .k-drawer[data-dragging] {
+    animation: none;
+    transition: none;
+  }
+}
